@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Check,
   X,
+  BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ import { SelfAssessment } from "@/components/sections/self-assessment";
 import { SERVICES } from "@/lib/services";
 import {
   SITE,
+  BUSINESS,
   STATS,
   INDUSTRIES,
   CAPABILITIES,
@@ -491,6 +493,48 @@ export default function HomePage() {
                 <p className="mt-1 text-xs text-muted-foreground">{stat.sub}</p>
               </div>
             ))}
+          </div>
+
+          {/* Business verification */}
+          <div className="mt-6 rounded-xl border border-border/60 bg-card/30 p-6">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <BadgeCheck className="size-4 text-primary" />
+              Business &amp; Security Assurance
+            </h3>
+            <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+              {BUSINESS.registeredName} is a Udyam-registered{" "}
+              {BUSINESS.enterpriseType} providing independent cybersecurity
+              assessment and security consulting services.
+            </p>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-muted-foreground">Status</dt>
+                <dd className="mt-0.5 text-sm font-medium">
+                  Udyam Registered MSME
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">
+                  Udyam Registration No.
+                </dt>
+                <dd className="mt-0.5 break-words font-mono text-sm font-medium">
+                  {BUSINESS.udyamNumber}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Classification</dt>
+                <dd className="mt-0.5 text-sm font-medium">
+                  {BUSINESS.nicPrimary.label} - NIC {BUSINESS.nicPrimary.code}
+                </dd>
+              </div>
+            </dl>
+            <Link
+              href="/about#business-identity"
+              className="mt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              Business verification details
+              <ArrowRight className="size-3.5" />
+            </Link>
           </div>
         </div>
       </section>

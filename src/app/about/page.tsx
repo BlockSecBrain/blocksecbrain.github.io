@@ -7,6 +7,9 @@ import {
   Target,
   HeartHandshake,
   ArrowRight,
+  BadgeCheck,
+  Linkedin,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +19,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ContactForm } from "@/components/sections/contact-form";
+import { BUSINESS, SOCIAL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -44,6 +48,29 @@ const VALUES = [
     title: "Client-First",
     desc: "Post-remediation retests at a reduced rate, plus direct engineer access throughout.",
   },
+];
+
+const BUSINESS_FACTS = [
+  { term: "Registered Enterprise", value: BUSINESS.registeredName },
+  { term: "Brand", value: BUSINESS.brand },
+  {
+    term: "Udyam Registration Number",
+    value: BUSINESS.udyamNumber,
+    mono: true,
+  },
+  { term: "Enterprise Type", value: BUSINESS.enterpriseType },
+  { term: "Major Activity", value: BUSINESS.majorActivity },
+  {
+    term: "Security Consulting Classification",
+    value: `NIC ${BUSINESS.nicPrimary.code} - ${BUSINESS.nicPrimary.label}`,
+  },
+  {
+    term: "Additional Classification",
+    value: `NIC ${BUSINESS.nicAdditional.code} - ${BUSINESS.nicAdditional.label}`,
+  },
+  { term: "Business Commencement", value: BUSINESS.commencementDate },
+  { term: "Enterprise Registration", value: BUSINESS.registrationDate },
+  { term: "Official Business Email", value: BUSINESS.officialEmail },
 ];
 
 const METHODOLOGY = [
@@ -187,6 +214,108 @@ export default function AboutPage() {
                   </p>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Business Identity */}
+      <section
+        id="business-identity"
+        className="scroll-mt-20 border-b border-border/60 py-14 md:py-20"
+      >
+        <div className="container mx-auto max-w-7xl px-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+            Business Identity
+          </p>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Business Verification
+          </h2>
+          <p className="mt-4 max-w-3xl text-sm text-muted-foreground md:text-base">
+            BlockSecBrain operates under {BUSINESS.registeredName}, a
+            Udyam-registered {BUSINESS.enterpriseType} focused on cybersecurity
+            assessment and security consulting.
+          </p>
+
+          <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {BUSINESS_FACTS.map((fact) => (
+              <div
+                key={fact.term}
+                className="rounded-xl border border-border/60 bg-card/50 p-5"
+              >
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {fact.term}
+                </dt>
+                <dd
+                  className={`mt-1 break-words text-sm font-medium ${
+                    fact.mono ? "font-mono" : ""
+                  }`}
+                >
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-border/60 bg-card/30 p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <BadgeCheck className="size-4 text-primary" />
+                What this registration covers
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {BUSINESS.registeredName} is registered under the Government of
+                India&apos;s Udyam Registration system. Udyam registration
+                establishes MSME business registration and enterprise identity
+                only - it is not a security certification, an accreditation, or
+                a government approval of security services.
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                The business has been operating since{" "}
+                {BUSINESS.commencementDate}. The enterprise was registered under
+                Udyam later, on {BUSINESS.registrationDate}.
+              </p>
+              {BUSINESS.certificateUrl ? (
+                <a
+                  href={BUSINESS.certificateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <FileText className="size-3.5" />
+                  View Udyam Registration Certificate
+                </a>
+              ) : null}
+            </div>
+
+            <div className="rounded-xl border border-border/60 bg-card/30 p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <Linkedin className="size-4 text-primary" />
+                Official channels
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                These are the only channels operated by {BUSINESS.registeredName}.
+                Verify any correspondence claiming to be from BlockSecBrain
+                against them.
+              </p>
+              <div className="mt-4 space-y-2 text-sm">
+                <a
+                  href={SOCIAL.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
+                >
+                  <Linkedin className="size-3.5" />
+                  BlockSecBrain on LinkedIn
+                </a>
+                <a
+                  href={`mailto:${BUSINESS.officialEmail}`}
+                  className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
+                >
+                  <ShieldCheck className="size-3.5" />
+                  {BUSINESS.officialEmail}
+                </a>
+              </div>
             </div>
           </div>
         </div>

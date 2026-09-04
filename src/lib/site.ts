@@ -5,7 +5,36 @@ export const SITE = {
   responseTime: "Within 24 hours",
   copyright: `© ${new Date().getFullYear()} BlockSecBrain. Independent security validation.`,
   taglineLong:
-    "We break things professionally — before attackers break your business.",
+    "We break things professionally - before attackers break your business.",
+} as const;
+
+/**
+ * Registered business identity, exactly as recorded on the Udyam Registration
+ * Certificate. Facts only - do not add claims the certificate does not support
+ * (it establishes MSME/business registration, not approval or accreditation).
+ */
+export const BUSINESS = {
+  registeredName: "BLOCKSECBRAIN SECURITY",
+  brand: "BlockSecBrain",
+  udyamNumber: "UDYAM-GJ-26-0009008",
+  enterpriseType: "Micro Enterprise",
+  majorActivity: "Services",
+  nicPrimary: { code: "74904", label: "Security consulting" },
+  nicAdditional: { code: "80100", label: "Private security activities" },
+  /** Date the business started operating. */
+  commencementDate: "14 May 2018",
+  /** Date the enterprise was registered under Udyam - later than commencement. */
+  registrationDate: "05 September 2023",
+  officialEmail: "info@blocksecbrain.com",
+  /**
+   * Path to the Udyam Registration Certificate once it is added to /public.
+   * Leave empty to hide the "View certificate" link everywhere.
+   */
+  certificateUrl: "",
+} as const;
+
+export const SOCIAL = {
+  linkedin: "https://in.linkedin.com/company/blocksecbrain",
 } as const;
 
 export const NAV_LINKS = [

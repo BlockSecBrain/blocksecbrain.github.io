@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BUSINESS, SOCIAL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -65,22 +66,36 @@ export const metadata: Metadata = {
   },
 };
 
-// Organization structured data — factual only (name, URL, contact, services).
+// Organization structured data - factual only (name, URL, contact, services,
+// and the registered business identity from the Udyam certificate).
 // No awards, ratings, review counts, or employee claims.
 const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "BlockSecBrain",
+  legalName: BUSINESS.registeredName,
   url: "https://blocksecbrain.com",
   logo: "https://blocksecbrain.com/logo-white.svg",
   description:
     "Independent cybersecurity services. Firmware, hardware, IoT/OT, cloud, web, mobile, and AI security assessments.",
+  email: BUSINESS.officialEmail,
+  foundingDate: "2018-05-14",
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "IN",
+  },
+  identifier: {
+    "@type": "PropertyValue",
+    name: "Udyam Registration Number",
+    value: BUSINESS.udyamNumber,
+  },
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "sales",
     email: "sales@blocksecbrain.com",
     availableLanguage: "English",
   },
+  sameAs: [SOCIAL.linkedin],
 };
 
 export default function RootLayout({

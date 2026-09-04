@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Mail, Clock } from "lucide-react";
+import { ArrowUpRight, Mail, Clock, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   SITE,
+  BUSINESS,
+  SOCIAL,
   FOOTER_SERVICES,
   FOOTER_COMPANY,
   FOOTER_LEGAL,
@@ -96,6 +98,15 @@ export function SiteFooter() {
                 <Mail className="size-3.5" />
                 {SITE.email}
               </a>
+              <a
+                href={SOCIAL.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
+              >
+                <Linkedin className="size-3.5" />
+                BlockSecBrain on LinkedIn
+              </a>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="size-3.5" />
                 Response within 24h
@@ -111,9 +122,16 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/40 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-muted-foreground">{SITE.copyright}</p>
-          <p className="text-xs text-muted-foreground">{SITE.taglineLong}</p>
+        <div className="mt-10 border-t border-border/40 pt-6">
+          <p className="text-center text-xs text-muted-foreground sm:text-left">
+            {BUSINESS.registeredName} &middot; Udyam Registered {BUSINESS.enterpriseType}{" "}
+            &middot; Udyam Registration No.{" "}
+            <span className="whitespace-nowrap">{BUSINESS.udyamNumber}</span>
+          </p>
+          <div className="mt-3 flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+            <p className="text-xs text-muted-foreground">{SITE.copyright}</p>
+            <p className="text-xs text-muted-foreground">{SITE.taglineLong}</p>
+          </div>
         </div>
       </div>
     </footer>
