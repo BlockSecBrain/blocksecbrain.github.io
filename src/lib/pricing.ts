@@ -1,5 +1,5 @@
 // Pricing configuration for the Hybrid pay-per-finding model.
-// These are the authoritative rates — the single source of truth for all
+// These are the authoritative rates - the single source of truth for all
 // pricing display and calculation across the site.
 
 export type Severity = "critical" | "high" | "medium" | "low";

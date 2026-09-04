@@ -181,7 +181,7 @@ interface ScanContext {
   countryCode?: string;
 }
 
-// ===== Module implementations — each hits a real, free, keyless public API =====
+// ===== Module implementations - each hits a real, free, keyless public API =====
 
 async function moduleDns(name: string, ctx: ScanContext): Promise<ModuleResult> {
   const types = ["A", "AAAA", "MX", "NS", "TXT", "CNAME", "SOA", "CAA"];
@@ -238,7 +238,7 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
   return {
     rows: [
       { k: "Domain", v: data.ldhName, status: "info" },
-      { k: "Registrar", v: registrarName || "—" },
+      { k: "Registrar", v: registrarName || "-" },
       { k: "Registered", v: eventDate("registration") },
       { k: "Updated", v: eventDate("last changed") },
       { k: "Expires", v: expires, status: expiryStatus },
@@ -406,7 +406,7 @@ async function moduleEmailAuth(domain: string): Promise<ModuleResult> {
     rows: [
       { k: "SPF", v: spf || "Not set", status: spf ? "ok" : "bad" },
       { k: "DKIM", v: dkimSelectors.length ? "Found: " + dkimSelectors.join(", ") : "No common selector", status: dkimSelectors.length ? "ok" : "warn" },
-      { k: "DMARC", v: dmarc || "Not set — domain can be spoofed", status: policy === "reject" ? "ok" : dmarc ? "warn" : "bad" },
+      { k: "DMARC", v: dmarc || "Not set - domain can be spoofed", status: policy === "reject" ? "ok" : dmarc ? "warn" : "bad" },
       { k: "Policy", v: policy ? "p=" + policy : "", status: policy === "reject" ? "ok" : policy ? "warn" : "none" },
       { k: "MX", v: mxRecords.join("\n"), status: mxRecords.length ? "info" : "warn" },
     ],
@@ -493,7 +493,7 @@ async function moduleTech(host: string, ctx: { server?: string; cdn?: string }):
 
   const rows: Row[] = Object.keys(buckets).map((bucket) => {
     const values = [...new Set(buckets[bucket])];
-    return { k: bucket, v: values.length ? values.join(", ") : "—", status: values.length ? "ok" : "none" };
+    return { k: bucket, v: values.length ? values.join(", ") : "-", status: values.length ? "ok" : "none" };
   });
   const total = Object.values(buckets).reduce((sum, v) => sum + v.length, 0);
   return { rows, status: `${total} detected`, statusClass: total ? "ok" : "warn" };
@@ -524,7 +524,7 @@ async function moduleWayback(host: string): Promise<ModuleResult> {
 
   return {
     rows: [
-      { k: "Latest snapshot", v: closest ? fmt(closest.timestamp) : "—", status: closest ? "ok" : "none" },
+      { k: "Latest snapshot", v: closest ? fmt(closest.timestamp) : "-", status: closest ? "ok" : "none" },
       { k: "First seen", v: fmt(first) },
       { k: "Last seen", v: fmt(last) },
       { k: "Captured URLs", v: count != null ? String(count) : "", status: "info" },
@@ -627,7 +627,7 @@ function ModuleRow({ row }: { row: Row }) {
       </a>
     );
   }
-  return <span className={cn("text-xs", !row.v && "text-muted-foreground/40")}>{row.v || "—"}</span>;
+  return <span className={cn("text-xs", !row.v && "text-muted-foreground/40")}>{row.v || "-"}</span>;
 }
 
 function ModuleCard({ mod }: { mod: ModuleState }) {
@@ -869,7 +869,7 @@ export function OsintConsole() {
 
           <div className="rounded-lg border border-border/40 bg-background/40 p-3 text-center text-xs text-muted-foreground">
             Passive OSINT from public sources (DNS-over-HTTPS, RDAP, Shodan InternetDB, crt.sh, Archive.org). Data is
-            real but read-only — no active scanning or exploitation. For active validation,{" "}
+            real but read-only - no active scanning or exploitation. For active validation,{" "}
             <Link href="/#contact" className="text-primary hover:underline">
               request an assessment
             </Link>

@@ -32,7 +32,7 @@ export function SiteFooter() {
             </div>
             <p className="max-w-xs text-sm text-muted-foreground">
               Independent cybersecurity specialists. Firmware, hardware, cloud,
-              and AI security assessments — with zero vendor bias.
+              and AI security assessments - with zero vendor bias.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/50 px-3 py-1 text-xs text-muted-foreground">
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />

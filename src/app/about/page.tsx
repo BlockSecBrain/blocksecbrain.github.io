@@ -24,7 +24,7 @@ import { BUSINESS, SOCIAL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "BlockSecBrain is a team of independent cybersecurity specialists. No hardware sales, no vendor agenda — just senior-led, outcome-focused testing across firmware, cloud, applications, and AI.",
+    "BlockSecBrain is a team of independent cybersecurity specialists. No hardware sales, no vendor agenda - just expert-driven, outcome-focused testing across firmware, cloud, applications, and AI.",
 };
 
 const VALUES = [
@@ -35,7 +35,7 @@ const VALUES = [
   },
   {
     icon: Users,
-    title: "Senior-Led",
+    title: "Expert-Driven",
     desc: "Every engagement is run by senior researchers, not handed to juniors.",
   },
   {
@@ -125,7 +125,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Who is accountable for the quality of the assessment?",
-    a: "BlockSecBrain. We own the engagement end to end — scoping, testing, validation of every finding, the final report, and the retest. You have a single accountable point of contact throughout, and we stand behind the technical accuracy of everything we deliver.",
+    a: "BlockSecBrain. We own the engagement end to end - scoping, testing, validation of every finding, the final report, and the retest. You have a single accountable point of contact throughout, and we stand behind the technical accuracy of everything we deliver.",
   },
   {
     q: "How do you stay unbiased across firmware, cloud, and AI?",
@@ -162,8 +162,8 @@ export default function AboutPage() {
           </h1>
           <p className="mt-6 text-base text-muted-foreground md:text-lg">
             We were founded to bridge the gap between what organisations are
-            sold and the security validation they actually need — no hardware
-            sales, no vendor agenda, just senior-led, outcome-focused testing
+            sold and the security validation they actually need - no hardware
+            sales, no vendor agenda, just expert-driven, outcome-focused testing
             across firmware, cloud, applications, and AI.
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function AboutPage() {
                 </p>
                 <p>
                   Our practice spans firmware, hardware, cloud, web and mobile
-                  applications, and network infrastructure — now extended with
+                  applications, and network infrastructure - now extended with
                   AI Security Assessment for LLMs, GenAI, and agentic systems.
                 </p>
               </div>

@@ -1,6 +1,6 @@
 # BlockSecBrain
 
-Independent cybersecurity services website. Firmware, hardware, IoT/OT, cloud, and AI security assessments — with zero vendor bias.
+Independent cybersecurity services website. Firmware, hardware, IoT/OT, cloud, and AI security assessments - with zero vendor bias.
 
 ## Tech Stack
 
@@ -16,15 +16,15 @@ Independent cybersecurity services website. Firmware, hardware, IoT/OT, cloud, a
 
 | Route | Description |
 |-------|-------------|
-| `/` | Homepage — hero with terminal mockup, services, pricing, FAQ, OSINT teaser, glossary, tooling |
-| `/osint-console` | Live OSINT console — 14 passive intelligence modules |
+| `/` | Homepage - hero with terminal mockup, services, pricing, FAQ, OSINT teaser, glossary, tooling |
+| `/osint-console` | Live OSINT console - 14 passive intelligence modules |
 | `/ai-security` | AI Security Assessment service page |
 | `/web-application-security` | Web Application Security service page |
 | `/mobile-application-security` | Mobile Application Security service page |
 | `/cloud-security` | Cloud Security service page |
 | `/firewall-infrastructure-security` | Firewall & Infrastructure Security service page |
 | `/iot-ot-security` | IoT / OT Security service page |
-| `/about` | About — story, values, methodology, FAQ |
+| `/about` | About - story, values, methodology, FAQ |
 | `/privacy-policy` | Privacy Policy |
 | `/terms-of-service` | Terms of Service |
 
@@ -79,4 +79,4 @@ The Hybrid pay-per-finding model uses these rates (single source of truth in `sr
 
 ## License
 
-Proprietary — © BlockSecBrain. All rights reserved.
+Proprietary - © BlockSecBrain. All rights reserved.

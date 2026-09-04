@@ -59,7 +59,7 @@ export function ContactForm() {
       honeypot
     );
     if (result.ok) {
-      toast.success("Request received — we'll respond within 24 hours.");
+      toast.success("Request received - we'll respond within 24 hours.");
       setSubmitted(true);
       setName("");
       setEmail("");
@@ -84,7 +84,7 @@ export function ContactForm() {
         </h2>
         <p className="mt-4 text-muted-foreground">
           Tell us what you&apos;re building. We&apos;ll tell you how we&apos;d
-          break it — and how to stop us.
+          break it - and how to stop us.
         </p>
         <div className="mt-8 space-y-4">
           <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
@@ -126,7 +126,7 @@ export function ContactForm() {
                 Prefer to talk?
               </div>
               <div className="text-sm font-semibold">
-                Book a 15-minute intro call — no pitch, just technical scoping.
+                Book a 15-minute intro call - no pitch, just technical scoping.
               </div>
             </div>
           </div>
@@ -141,7 +141,7 @@ export function ContactForm() {
               <CheckCircle2 className="h-12 w-12 text-primary" />
               <h3 className="mt-4 text-xl font-bold">Request received</h3>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                Thanks — our team will respond within 24 hours. Check your
+                Thanks - our team will respond within 24 hours. Check your
                 inbox for a confirmation.
               </p>
               <Button
@@ -154,7 +154,7 @@ export function ContactForm() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Honeypot spam trap — hidden from real users */}
+              {/* Honeypot spam trap - hidden from real users */}
               <input
                 type="text"
                 id="website"

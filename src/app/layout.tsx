@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "BlockSecBrain — Independent Cybersecurity Services",
+    default: "BlockSecBrain - Independent Cybersecurity Services",
     template: "%s | BlockSecBrain",
   },
   description:
-    "Firmware, hardware, IoT/OT, cloud, and AI security assessments. We break things professionally — before attackers break your business. Unbiased, expert-driven security validation.",
+    "Firmware, hardware, IoT/OT, cloud, and AI security assessments. We break things professionally - before attackers break your business. Unbiased, expert-driven security validation.",
   keywords: [
     "penetration testing",
     "firmware security",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     apple: "/logo-white.svg",
   },
   openGraph: {
-    title: "BlockSecBrain — Independent Cybersecurity Services",
+    title: "BlockSecBrain - Independent Cybersecurity Services",
     description:
       "Firmware, hardware, IoT/OT, cloud, and AI security assessments. Unbiased, expert-driven security validation.",
     siteName: "BlockSecBrain",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BlockSecBrain — Independent Cybersecurity Services",
+    title: "BlockSecBrain - Independent Cybersecurity Services",
     description:
       "Firmware, hardware, IoT/OT, cloud, and AI security assessments. Unbiased, expert-driven security validation.",
   },

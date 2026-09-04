@@ -2,7 +2,7 @@
   "name": "blocksecbrain",
   "version": "1.0.0",
   "private": true,
-  "description": "BlockSecBrain — Independent cybersecurity services website. Firmware, hardware, IoT/OT, cloud, and AI security assessments.",
+  "description": "BlockSecBrain - Independent cybersecurity services website. Firmware, hardware, IoT/OT, cloud, and AI security assessments.",
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build",

@@ -111,7 +111,7 @@ export const SERVICES: ServiceData[] = [
       },
       {
         q: "Do you test agentic / tool-calling AI systems?",
-        a: "Yes. We map the full tool-call surface, test for excessive agency, and validate that permission boundaries actually constrain what an agent can do — including chained tool use and indirect prompt injection through retrieved content.",
+        a: "Yes. We map the full tool-call surface, test for excessive agency, and validate that permission boundaries actually constrain what an agent can do - including chained tool use and indirect prompt injection through retrieved content.",
       },
       {
         q: "Can you find AI systems we didn't know were deployed?",
@@ -200,11 +200,11 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Do you test APIs as well as the front end?",
-        a: "Yes. Every web engagement includes API testing — REST, GraphQL, gRPC, and WebSocket endpoints. We test authentication, authorisation, input validation, and business-logic flaws across the full API surface.",
+        a: "Yes. Every web engagement includes API testing - REST, GraphQL, gRPC, and WebSocket endpoints. We test authentication, authorisation, input validation, and business-logic flaws across the full API surface.",
       },
       {
         q: "How do you handle business logic flaws automated scanners miss?",
-        a: "Business-logic flaws require manual analysis. We model your workflows, identify abuse paths, and manually validate each one with proof-of-concept evidence — something no scanner can do reliably.",
+        a: "Business-logic flaws require manual analysis. We model your workflows, identify abuse paths, and manually validate each one with proof-of-concept evidence - something no scanner can do reliably.",
       },
       {
         q: "Is a retest included?",
@@ -289,7 +289,7 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Do you test on real devices or just emulators?",
-        a: "Both. We start on emulators for broad coverage, then validate critical findings on real devices — including different OS versions and hardware configurations — to ensure issues are reproducible in production conditions.",
+        a: "Both. We start on emulators for broad coverage, then validate critical findings on real devices - including different OS versions and hardware configurations - to ensure issues are reproducible in production conditions.",
       },
       {
         q: "Do you cover both Android and iOS in one engagement?",
@@ -297,7 +297,7 @@ export const SERVICES: ServiceData[] = [
       },
       {
         q: "What if our app uses React Native or Flutter?",
-        a: "We test cross-platform frameworks regularly. The compiled binary still exposes native APIs and JavaScript/Dart bridge surfaces — both of which we test for insecure storage, runtime tampering, and code extraction.",
+        a: "We test cross-platform frameworks regularly. The compiled binary still exposes native APIs and JavaScript/Dart bridge surfaces - both of which we test for insecure storage, runtime tampering, and code extraction.",
       },
     ],
     related: ["ai-security", "web-application-security", "cloud-security"],
@@ -378,11 +378,11 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Which cloud providers do you cover?",
-        a: "AWS, Azure, and GCP — including Kubernetes (self-managed and managed), serverless functions, and the full IAM, storage, and networking surface on each provider.",
+        a: "AWS, Azure, and GCP - including Kubernetes (self-managed and managed), serverless functions, and the full IAM, storage, and networking surface on each provider.",
       },
       {
         q: "Do you test IAM privilege escalation paths?",
-        a: "Yes. We map identity attack paths across roles, policies, trust relationships, and service accounts — identifying privilege escalation chains that could let an attacker move from a low-privilege foothold to full account compromise.",
+        a: "Yes. We map identity attack paths across roles, policies, trust relationships, and service accounts - identifying privilege escalation chains that could let an attacker move from a low-privilege foothold to full account compromise.",
       },
       {
         q: "Can this align with our CSPM / benchmark tooling?",
@@ -467,7 +467,7 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Do you test Active Directory attack paths?",
-        a: "Yes. We map privilege escalation paths across AD — including Kerberos abuse, trust relationship exploitation, and ACL misconfigurations — to show how an attacker could move from a standard user to domain admin.",
+        a: "Yes. We map privilege escalation paths across AD - including Kerberos abuse, trust relationship exploitation, and ACL misconfigurations - to show how an attacker could move from a standard user to domain admin.",
       },
       {
         q: "Will this disrupt production network traffic?",
@@ -475,7 +475,7 @@ export const SERVICES: ServiceData[] = [
       },
       {
         q: "Do you validate our detection coverage, not just find gaps?",
-        a: "Yes. Beyond finding gaps, we assess whether your SIEM, IDS/IPS, and logging pipelines would actually detect the attack techniques we use — and provide recommendations to close detection blind spots.",
+        a: "Yes. Beyond finding gaps, we assess whether your SIEM, IDS/IPS, and logging pipelines would actually detect the attack techniques we use - and provide recommendations to close detection blind spots.",
       },
     ],
     related: ["ai-security", "web-application-security", "mobile-application-security"],
@@ -559,11 +559,11 @@ export const SERVICES: ServiceData[] = [
       },
       {
         q: "Do you test firmware as well as the network layer?",
-        a: "Yes. We extract and analyse firmware — boot chain, update mechanisms, hardcoded credentials, and binary protections — alongside the network and protocol layer for full-stack coverage.",
+        a: "Yes. We extract and analyse firmware - boot chain, update mechanisms, hardcoded credentials, and binary protections - alongside the network and protocol layer for full-stack coverage.",
       },
       {
         q: "Can this support RED / CRA product certification?",
-        a: "Yes. We map findings to RED and CRA requirements, identify gaps before a notified body assessment, and produce the evidence you need for product readiness — though we do not issue conformity certificates ourselves.",
+        a: "Yes. We map findings to RED and CRA requirements, identify gaps before a notified body assessment, and produce the evidence you need for product readiness - though we do not issue conformity certificates ourselves.",
       },
     ],
     related: ["ai-security", "web-application-security", "mobile-application-security"],

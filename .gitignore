@@ -21,7 +21,7 @@ yarn-error.log*
 dev.log
 server.log
 
-# env / secrets — never commit these
+# env / secrets - never commit these
 .env
 .env*
 *.pem

@@ -51,11 +51,11 @@ const INDUSTRY_ICONS: Record<string, React.ElementType> = {
 const FAQ_ITEMS = [
   {
     q: "Are you really vendor-independent?",
-    a: "Yes. We sell no hardware, software, or vendor products — ever. We take no referral fees or commissions. Every recommendation is based solely on what reduces your risk, not what generates a sale.",
+    a: "Yes. We sell no hardware, software, or vendor products - ever. We take no referral fees or commissions. Every recommendation is based solely on what reduces your risk, not what generates a sale.",
   },
   {
     q: "How fast can you start an engagement?",
-    a: "Most engagements start within 1–2 weeks of a signed scope. For critical situations, we can begin within 24–48 hours. Book a scoping call and we'll confirm availability immediately.",
+    a: "Most engagements start within 1-2 weeks of a signed scope. For critical situations, we can begin within 24-48 hours. Book a scoping call and we'll confirm availability immediately.",
   },
   {
     q: "Do you sign NDAs and follow OPSEC?",
@@ -67,11 +67,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can you map findings to our compliance frameworks?",
-    a: "Yes. We map findings to your specific frameworks — CRA, RED, IEC 62443, ISO 27001, NIST CSF, OWASP, and others — in a single engagement, so you get compliance evidence alongside technical findings.",
+    a: "Yes. We map findings to your specific frameworks - CRA, RED, IEC 62443, ISO 27001, NIST CSF, OWASP, and others - in a single engagement, so you get compliance evidence alongside technical findings.",
   },
   {
     q: "How does the Hybrid 'pay-per-finding' model actually work?",
-    a: "You pay for verified vulnerabilities, priced per severity. A vulnerability becomes billable only after BlockSecBrain has independently reviewed it, reproduced it, and documented proof-of-concept evidence — unreproducible or duplicate issues are never charged. If no verified vulnerabilities are found, you pay only the agreed minimum engagement fee, which is set in writing during scoping before testing begins.",
+    a: "You pay for verified vulnerabilities, priced per severity. A vulnerability becomes billable only after BlockSecBrain has independently reviewed it, reproduced it, and documented proof-of-concept evidence - unreproducible or duplicate issues are never charged. If no verified vulnerabilities are found, you pay only the agreed minimum engagement fee, which is set in writing during scoping before testing begins.",
   },
   {
     q: "What counts as a 'verified' vulnerability?",
@@ -126,7 +126,7 @@ const PRICING_TIERS = [
   {
     name: "Hybrid Security Testing",
     badge: "BEST VALUE",
-    desc: "Outcome-based assessment. You pay for verified vulnerabilities — each one independently reviewed and reproduced by BlockSecBrain before it becomes a billable finding.",
+    desc: "Outcome-based assessment. You pay for verified vulnerabilities - each one independently reviewed and reproduced by BlockSecBrain before it becomes a billable finding.",
     features: [
       "Pay per verified, reproduced finding",
       "Web, mobile, API, and infrastructure testing",
@@ -209,7 +209,7 @@ const COMPARISON_ROWS = [
     category: "Delivery",
     feature: "Critical-vulnerability SLA",
     blocksecbrain: "< 24h",
-    typicalVendor: "3–7 days",
+    typicalVendor: "3-7 days",
     reseller: "Varies",
   },
   {
@@ -283,7 +283,7 @@ function HeroTerminal() {
         <div className="rounded-xl bg-[#070b14]/90 p-4">
           {/* Title bar */}
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 font-mono text-xs text-muted-foreground">
-            <span>blocksecbrain — sample report output</span>
+            <span>blocksecbrain - sample report output</span>
             <span className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
               Illustrative
             </span>
@@ -387,14 +387,14 @@ export default function HomePage() {
               </p>
               <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl xl:text-6xl">
                 We break things{" "}
-                <span className="text-glow text-primary">professionally</span> —
+                <span className="text-glow text-primary">professionally</span> -
                 <br />
                 before attackers break your business.
               </h1>
               <p className="mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
                 Firmware Security. Hardware Security. Penetration Testing.
                 Threat Intelligence. AI-Powered Security Research. We don&apos;t
-                sell hardware, promote products, or chase sales targets — we
+                sell hardware, promote products, or chase sales targets - we
                 deliver unbiased, expert-driven security assessments your
                 organisation truly needs. We help with RED &amp; CRA product
                 readiness for IoT and OT devices, plus AI Security Assessment
@@ -455,7 +455,7 @@ export default function HomePage() {
           <SectionHeading
             label="Attack Surfaces"
             title="Independent Security Validation"
-            desc="Four attack surfaces. One senior-led team. Every finding manually reproduced and evidenced."
+            desc="Four attack surfaces. One expert-driven team. Every finding manually reproduced and evidenced."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -545,7 +545,7 @@ export default function HomePage() {
           <SectionHeading
             label="Industry Expertise"
             title="Built for Regulated and Safety-Critical Industries"
-            desc="We work where a security failure carries operational, contractual, and certification consequences — not just reputational ones."
+            desc="We work where a security failure carries operational, contractual, and certification consequences - not just reputational ones."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INDUSTRIES.map((ind) => {
@@ -664,7 +664,7 @@ export default function HomePage() {
           <SectionHeading
             label="Assessment Pipeline"
             title="From recon to executive report"
-            desc="A repeatable pipeline that combines manual expertise, AI-assisted discovery, and threat intelligence correlation — so every finding is reproducible and business-relevant."
+            desc="A repeatable pipeline that combines manual expertise, AI-assisted discovery, and threat intelligence correlation - so every finding is reproducible and business-relevant."
           />
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             {PIPELINE_STEPS.map((step) => (
@@ -705,7 +705,7 @@ export default function HomePage() {
           <SectionHeading
             label="Research & Validation"
             title="Pay only for verified vulnerabilities"
-            desc="BlockSecBrain focuses on validated security impact. Potential vulnerabilities are reviewed, reproduced and verified before they become accepted findings — so what you pay for is proven, not theoretical."
+            desc="BlockSecBrain focuses on validated security impact. Potential vulnerabilities are reviewed, reproduced and verified before they become accepted findings - so what you pay for is proven, not theoretical."
           />
           <div className="mt-10">
             <ValidationFlow />
@@ -780,7 +780,7 @@ export default function HomePage() {
         <div className="container mx-auto max-w-7xl px-4">
           <SectionHeading
             label="Why BlockSecBrain"
-            title="Unbiased by design — not just a marketing claim"
+            title="Unbiased by design - not just a marketing claim"
             desc="Most “security” providers sell hardware, take vendor commissions, or chase sales quotas. Here's exactly how we differ from typical vendors and resellers."
           />
           <div className="mt-10 overflow-x-auto">
@@ -876,7 +876,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 text-base text-muted-foreground md:text-lg">
               Enter a domain, IP, ASN, or email. The console detects the type
-              and fires every passive intelligence module at once — DNS records,
+              and fires every passive intelligence module at once - DNS records,
               WHOIS, Shodan ports, certificate transparency, subdomains, email
               security, and tech stack fingerprinting.
             </p>
@@ -924,7 +924,7 @@ export default function HomePage() {
           <SectionHeading
             label="Tooling & Methodology"
             title="Our security toolchain"
-            desc="We combine industry-standard tooling with custom AI-assisted pipelines. Vendor-neutral by design — we pick the right tool for each attack surface, not the one with the best reseller margin."
+            desc="We combine industry-standard tooling with custom AI-assisted pipelines. Vendor-neutral by design - we pick the right tool for each attack surface, not the one with the best reseller margin."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TOOL_GROUPS.map((group) => (
@@ -959,7 +959,7 @@ export default function HomePage() {
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Our assessments never rely on a single scanner&apos;s output.
-              Every finding is manually validated, reproduced, and evidenced —
+              Every finding is manually validated, reproduced, and evidenced -
               tools accelerate, but senior researchers decide. We also build
               custom tooling and AI-assisted discovery pipelines where
               off-the-shelf tools fall short.

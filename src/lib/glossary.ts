@@ -19,13 +19,13 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "Agentic Workflow",
     category: "AI",
     definition:
-      "An LLM-powered system that takes actions via tool-use (function calling) — a new class of attack surface for prompt injection.",
+      "An LLM-powered system that takes actions via tool-use (function calling) - a new class of attack surface for prompt injection.",
   },
   {
     term: "BOLA",
     category: "Web/API",
     definition:
-      "Broken Object Level Authorization — an API flaw where an attacker can access objects they shouldn't by manipulating IDs. Also called IDOR.",
+      "Broken Object Level Authorization - an API flaw where an attacker can access objects they shouldn't by manipulating IDs. Also called IDOR.",
   },
   {
     term: "Canary Token",
@@ -37,25 +37,25 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "CISA KEV",
     category: "General",
     definition:
-      "Cybersecurity & Infrastructure Security Agency Known Exploited Vulnerabilities catalog — flaws actively exploited in the wild.",
+      "Cybersecurity & Infrastructure Security Agency Known Exploited Vulnerabilities catalog - flaws actively exploited in the wild.",
   },
   {
     term: "CRA",
     category: "Compliance",
     definition:
-      "Cyber Resilience Act — EU regulation mandating security-by-design, vulnerability reporting, and lifecycle obligations for products with digital elements (IoT/OT).",
+      "Cyber Resilience Act - EU regulation mandating security-by-design, vulnerability reporting, and lifecycle obligations for products with digital elements (IoT/OT).",
   },
   {
     term: "CVE",
     category: "General",
     definition:
-      "Common Vulnerabilities and Exposures — a standardized identifier for publicly disclosed security flaws.",
+      "Common Vulnerabilities and Exposures - a standardized identifier for publicly disclosed security flaws.",
   },
   {
     term: "CVSS",
     category: "General",
     definition:
-      "Common Vulnerability Scoring System — a standardized 0–10 severity score for security vulnerabilities.",
+      "Common Vulnerability Scoring System - a standardized 0-10 severity score for security vulnerabilities.",
   },
   {
     term: "Fault Injection",
@@ -67,7 +67,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "HSM",
     category: "Firmware",
     definition:
-      "Hardware Security Module — a tamper-resistant physical device for key management and cryptographic operations.",
+      "Hardware Security Module - a tamper-resistant physical device for key management and cryptographic operations.",
   },
   {
     term: "IEC 62443",
@@ -85,13 +85,13 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "JTAG",
     category: "Firmware",
     definition:
-      "A hardware debug interface (IEEE 1149.1) used for testing and debugging embedded devices — a common physical attack surface.",
+      "A hardware debug interface (IEEE 1149.1) used for testing and debugging embedded devices - a common physical attack surface.",
   },
   {
     term: "JWT",
     category: "Web/API",
     definition:
-      "JSON Web Token — a compact, signed token for stateless authentication. Vulnerable to algorithm-confusion attacks if misconfigured.",
+      "JSON Web Token - a compact, signed token for stateless authentication. Vulnerable to algorithm-confusion attacks if misconfigured.",
   },
   {
     term: "Mass Assignment",
@@ -115,7 +115,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "NIST CSF",
     category: "Compliance",
     definition:
-      "The NIST Cybersecurity Framework (2.0) — Govern, Identify, Protect, Detect, Respond, Recover functions.",
+      "The NIST Cybersecurity Framework (2.0) - Govern, Identify, Protect, Detect, Respond, Recover functions.",
   },
   {
     term: "OWASP Top 10",
@@ -139,13 +139,13 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "RED",
     category: "Compliance",
     definition:
-      "Radio Equipment Directive — EU regulation requiring security features, SBOM, and vulnerability disclosure for wireless/connected devices.",
+      "Radio Equipment Directive - EU regulation requiring security features, SBOM, and vulnerability disclosure for wireless/connected devices.",
   },
   {
     term: "SBOM",
     category: "General",
     definition:
-      "Software Bill of Materials — a formal record of components and dependencies in a software product, required by RED/CRA and US Executive Order 14028.",
+      "Software Bill of Materials - a formal record of components and dependencies in a software product, required by RED/CRA and US Executive Order 14028.",
   },
   {
     term: "Secure Boot",
@@ -157,7 +157,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "Shadow AI",
     category: "AI",
     definition:
-      "Unsanctioned, unmonitored AI tools/endpoints used inside an organisation — a growing data-exfiltration surface.",
+      "Unsanctioned, unmonitored AI tools/endpoints used inside an organisation - a growing data-exfiltration surface.",
   },
   {
     term: "Side Channel",
@@ -169,7 +169,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "SSRF",
     category: "Cloud",
     definition:
-      "Server-Side Request Forgery — tricking a server into making requests to unintended destinations, e.g. cloud metadata endpoints.",
+      "Server-Side Request Forgery - tricking a server into making requests to unintended destinations, e.g. cloud metadata endpoints.",
   },
   {
     term: "Zone & Conduit",

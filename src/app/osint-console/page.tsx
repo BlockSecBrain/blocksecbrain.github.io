@@ -4,9 +4,9 @@ import { ArrowLeft, Terminal, Info } from "lucide-react";
 import { OsintConsole } from "@/components/sections/osint-console";
 
 export const metadata: Metadata = {
-  title: "OSINT Console — Attack-Surface Discovery",
+  title: "OSINT Console - Attack-Surface Discovery",
   description:
-    "Enter a domain, IP, ASN, or email. The console detects the type and fires every passive intelligence module at once — DNS, WHOIS, Shodan ports, certificate transparency, subdomains, email security, and tech stack fingerprinting.",
+    "Enter a domain, IP, ASN, or email. The console detects the type and fires every passive intelligence module at once - DNS, WHOIS, Shodan ports, certificate transparency, subdomains, email security, and tech stack fingerprinting.",
 };
 
 export default function OsintConsolePage() {
@@ -32,7 +32,7 @@ export default function OsintConsolePage() {
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
           Enter a domain, IP, ASN, or email. The console detects the type and
-          fires every passive intelligence module at once — real DNS records,
+          fires every passive intelligence module at once - real DNS records,
           WHOIS, Shodan ports, certificate transparency, subdomains, email
           security, tech stack, and more.
         </p>
@@ -45,7 +45,7 @@ export default function OsintConsolePage() {
         <div>
           <p className="text-sm font-medium">Passive intelligence only</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            This console uses passive, publicly-available data sources only — no
+            This console uses passive, publicly-available data sources only - no
             active scanning or intrusive probing of the target. It is intended
             for reconnaissance and attack-surface awareness on assets you own or
             are authorised to assess.
