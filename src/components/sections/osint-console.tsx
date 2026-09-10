@@ -10,13 +10,7 @@ import {
   Network,
   FileText,
   MapPin,
-  ShieldAlert,
-  ShieldCheck,
-  Globe,
   Mail,
-  Server,
-  Cpu,
-  History,
   ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,19 +61,30 @@ interface ModuleState {
 }
 
 // ===== Fetch helpers =====
-// Most of these public OSINT APIs are keyless and CORS-open (DNS-over-HTTPS,
-// RDAP, Shodan InternetDB, archive.org). crt.sh and raw page fetches are not,
-// so those go through a public CORS proxy with a fallback proxy on failure.
+// Every source below is keyless and CORS-open (DNS-over-HTTPS, the RDAP
+// registries, ipwho.is), so the console calls them directly.
+//
+// Sources that cannot be reached from a browser were removed rather than left
+// to fail silently: the two public CORS proxies we relied on went away
+// (allorigins 522, corsproxy.io now key-gated), taking crt.sh certificates,
+// subdomains, security headers and tech stack with them; and archive.org now
+// rate-limits its availability endpoint (429) while its CDX endpoint sends no
+// access-control-allow-origin at all.
 
 const fetchCache = new Map<string, unknown>();
 
-async function cachedFetch(url: string, timeout: number, type: "json" | "text"): Promise<unknown> {
+async function cachedFetch(
+  url: string,
+  timeout: number,
+  type: "json" | "text",
+  headers?: Record<string, string>
+): Promise<unknown> {
   const key = `${type}::${url}`;
   if (fetchCache.has(key)) return fetchCache.get(key);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, headers });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = type === "json" ? await res.json() : await res.text();
     fetchCache.set(key, data);
@@ -89,43 +94,33 @@ async function cachedFetch(url: string, timeout: number, type: "json" | "text"):
   }
 }
 
-async function fetchJson<T = any>(url: string, timeout = 9000): Promise<T | null> {
+async function fetchJson<T = any>(
+  url: string,
+  timeout = 9000,
+  headers?: Record<string, string>
+): Promise<T | null> {
   try {
-    return (await cachedFetch(url, timeout, "json")) as T;
+    return (await cachedFetch(url, timeout, "json", headers)) as T;
   } catch {
     try {
-      return (await cachedFetch(url, timeout, "json")) as T;
+      return (await cachedFetch(url, timeout, "json", headers)) as T;
     } catch {
       return null;
     }
   }
 }
 
-async function fetchText(url: string, timeout = 9000): Promise<string | null> {
-  try {
-    return (await cachedFetch(url, timeout, "text")) as string;
-  } catch {
-    return null;
-  }
-}
-
-async function corsJson<T = any>(url: string): Promise<T | null> {
-  const direct = await fetchJson<T>("https://api.allorigins.win/raw?url=" + encodeURIComponent(url), 12000);
-  return direct ?? (await fetchJson<T>("https://corsproxy.io/?url=" + encodeURIComponent(url), 12000));
-}
-
-async function corsBody(url: string): Promise<{ body: string }> {
-  const wrapped = await fetchJson<{ contents?: string }>(
-    "https://api.allorigins.win/get?url=" + encodeURIComponent(url),
-    11000
-  );
-  if (wrapped && typeof wrapped.contents === "string") return { body: wrapped.contents };
-  return { body: (await fetchText("https://corsproxy.io/?url=" + encodeURIComponent(url), 11000)) || "" };
-}
-
 async function resolveDns(name: string, type: string): Promise<any> {
   const viaGoogle = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`, 7000);
-  return viaGoogle ?? (await fetchJson(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, 7000));
+  // Cloudflare's DoH endpoint returns 400 without this Accept header.
+  return (
+    viaGoogle ??
+    (await fetchJson(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
+      7000,
+      { Accept: "application/dns-json" }
+    ))
+  );
 }
 
 function countryFlag(code?: string): string {
@@ -216,9 +211,60 @@ async function moduleDns(name: string, ctx: ScanContext): Promise<ModuleResult> 
   };
 }
 
+/**
+ * RDAP endpoints, taken from IANA's bootstrap registry (data.iana.org/rdap/dns.json).
+ *
+ * We query the registry directly instead of going through rdap.org. rdap.org is
+ * a bootstrap redirector, and a CSP connect-src is enforced on every redirect
+ * hop - so its 302 to the registry was being blocked, and every lookup failed
+ * with "Failed to fetch" no matter which domain was entered.
+ *
+ * Every host listed here must also appear in the connect-src list in
+ * src/app/layout.tsx, or the request is blocked before it leaves the page.
+ */
+const RDAP_ENDPOINTS: Record<string, string> = {
+  com: "https://rdap.verisign.com/com/v1/",
+  net: "https://rdap.verisign.com/net/v1/",
+  org: "https://rdap.publicinterestregistry.org/rdap/",
+  in: "https://rdap.nixiregistry.in/rdap/",
+  ai: "https://rdap.identitydigital.services/rdap/",
+  info: "https://rdap.identitydigital.services/rdap/",
+  dev: "https://pubapi.registry.google/rdap/",
+  app: "https://pubapi.registry.google/rdap/",
+  uk: "https://rdap.nominet.uk/uk/",
+  fr: "https://rdap.nic.fr/",
+  biz: "https://rdap.nic.biz/",
+  tv: "https://rdap.nic.tv/",
+  xyz: "https://rdap.centralnic.com/xyz/",
+  tech: "https://rdap.radix.host/rdap/",
+  online: "https://rdap.radix.host/rdap/",
+  site: "https://rdap.radix.host/rdap/",
+  cloud: "https://rdap.registry.cloud/rdap/",
+  au: "https://rdap.cctld.au/rdap/",
+  ca: "https://rdap.ca.fury.ca/rdap/",
+};
+
 async function moduleWhois(domain: string): Promise<ModuleResult> {
-  const data = await fetchJson<any>(`https://rdap.org/domain/${domain}`);
-  if (!data) return { rows: [{ k: "RDAP", v: "No record / not found", status: "warn" }], status: "n/a", statusClass: "warn" };
+  const tld = domain.split(".").pop()!.toLowerCase();
+  const base = RDAP_ENDPOINTS[tld];
+
+  // Distinguish "we have no way to ask" from "the registry says no such domain".
+  if (!base) {
+    return {
+      rows: [{ k: "RDAP", v: `No RDAP endpoint configured for .${tld} - this is not a result for the target.`, status: "warn" }],
+      status: "unsupported TLD",
+      statusClass: "warn",
+    };
+  }
+
+  const data = await fetchJson<any>(`${base}domain/${encodeURIComponent(domain)}`);
+  if (!data) {
+    return {
+      rows: [{ k: "RDAP", v: "Source unavailable - the registry could not be reached. This is not a result for the target.", status: "warn" }],
+      status: "unavailable",
+      statusClass: "warn",
+    };
+  }
 
   const registrarEntity = (data.entities || []).find((e: any) => (e.roles || []).includes("registrar"));
   const eventDate = (action: string) => {
@@ -250,7 +296,7 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
   };
 }
 
-async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult & { mapUrl?: string }> {
+async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult> {
   let data = await fetchJson<any>(`https://ipwho.is/${ip}`);
   if (!data?.success) {
     const alt = await fetchJson<any>(`https://ipapi.co/${ip}/json/`);
@@ -287,13 +333,6 @@ async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult & {
     countryCode: data.country_code,
   });
 
-  const lat = data.latitude;
-  const lon = data.longitude;
-  const mapUrl =
-    lat != null
-      ? `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - 0.35).toFixed(4)}%2C${(lat - 0.25).toFixed(4)}%2C${(lon + 0.35).toFixed(4)}%2C${(lat + 0.25).toFixed(4)}&layer=mapnik&marker=${lat}%2C${lon}`
-      : undefined;
-
   return {
     rows: [
       { k: "IP", v: data.ip, status: "info" },
@@ -308,79 +347,7 @@ async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult & {
     ],
     status: "ok",
     statusClass: "ok",
-    mapUrl,
   };
-}
-
-async function modulePorts(ip: string): Promise<ModuleResult> {
-  let data = await fetchJson<any>(`https://internetdb.shodan.io/${ip}`);
-  if (!data) data = await corsJson<any>(`https://internetdb.shodan.io/${ip}`);
-  if (!data || data.detail) {
-    return { rows: [{ k: "Shodan", v: `No indexed exposure for ${ip}`, status: "ok" }], status: "clean", statusClass: "ok" };
-  }
-  const ports: number[] = data.ports || [];
-  const vulns: string[] = data.vulns || [];
-  const cpes: string[] = data.cpes || [];
-  const hostnames: string[] = data.hostnames || [];
-  const tags: string[] = data.tags || [];
-
-  return {
-    rows: [
-      { k: "IP", v: ip, status: "info" },
-      { k: `Open ports (${ports.length})`, v: ports.length ? ports.join(", ") : "none indexed", status: ports.length ? "warn" : "ok" },
-      {
-        k: `Known CVEs (${vulns.length})`,
-        v: vulns.length ? vulns.slice(0, 20).join(", ") + (vulns.length > 20 ? ` +${vulns.length - 20}` : "") : "none indexed",
-        status: vulns.length ? "bad" : "ok",
-      },
-      { k: "Products (CPE)", v: cpes.join("\n") },
-      { k: "Hostnames", v: hostnames.join("\n") },
-      { k: "Tags", v: tags.join(", ") },
-    ],
-    status: `${ports.length} ports`,
-    statusClass: vulns.length ? "bad" : ports.length ? "warn" : "ok",
-  };
-}
-
-async function moduleCerts(domain: string): Promise<ModuleResult> {
-  const certs = await corsJson<any[]>(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`);
-  if (!Array.isArray(certs) || !certs.length) {
-    return { rows: [{ k: "Certificates", v: "No certificates found", status: "warn" }], status: "n/a", statusClass: "warn" };
-  }
-  const sorted = certs.slice().sort((a, b) => new Date(b.not_before).getTime() - new Date(a.not_before).getTime());
-  const latest = sorted[0];
-  const issuerMatch = (latest.issuer_name || "").match(/O=([^,]+)/);
-  const rows: Row[] = [
-    { k: "Log entries", v: String(certs.length), status: "info" },
-    { k: "Latest issuer", v: issuerMatch ? issuerMatch[1] : latest.issuer_name },
-    {
-      k: "Latest validity",
-      v: `${(latest.not_before || "").slice(0, 10)} → ${(latest.not_after || "").slice(0, 10)}`,
-      status: latest.not_after && new Date(latest.not_after) < new Date() ? "bad" : "ok",
-    },
-  ];
-  const sans = [
-    ...new Set(sorted.slice(0, 10).flatMap((c) => (c.name_value || "").split("\n").map((s: string) => s.trim()).filter(Boolean))),
-  ];
-  if (sans.length) rows.push({ k: "SANs (sample)", v: sans.slice(0, 10).join("\n"), status: "info" });
-
-  return { rows, status: issuerMatch ? issuerMatch[1] : "ok", statusClass: "ok" };
-}
-
-async function moduleSubdomains(domain: string): Promise<ModuleResult> {
-  const certs = await corsJson<any[]>(`https://crt.sh/?q=${encodeURIComponent("%." + domain)}&output=json`);
-  const found = new Set<string>();
-  (certs || []).forEach((c) =>
-    String(c.name_value || "")
-      .split("\n")
-      .forEach((raw: string) => {
-        const h = raw.trim().toLowerCase();
-        if (h && !h.startsWith("*.") && h.endsWith(domain)) found.add(h);
-      })
-  );
-  const list = [...found].sort();
-  if (!list.length) return { rows: [{ k: "Subdomains", v: "None found", status: "warn" }], status: "n/a", statusClass: "warn" };
-  return { rows: list.map((h) => ({ k: "host", v: h, status: "info" as const })), status: `${list.length} hosts`, statusClass: "ok" };
 }
 
 async function moduleEmailAuth(domain: string): Promise<ModuleResult> {
@@ -415,59 +382,6 @@ async function moduleEmailAuth(domain: string): Promise<ModuleResult> {
   };
 }
 
-async function moduleHeaders(host: string, ctx: { cdn?: string; waf?: string }): Promise<ModuleResult> {
-  const headers: Record<string, string> = {};
-  try {
-    const res = await fetch("https://corsproxy.io/?url=" + encodeURIComponent("https://" + host), {
-      signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined,
-    });
-    res.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
-  } catch {
-    /* fall through to proxy-json fallback below */
-  }
-  if (!Object.keys(headers).length) {
-    const wrapped = await fetchJson<any>("https://api.allorigins.win/get?url=" + encodeURIComponent("https://" + host), 11000);
-    const proxied = wrapped?.status?.headers;
-    if (proxied) for (const k in proxied) headers[k.toLowerCase()] = proxied[k];
-  }
-  if (!Object.keys(headers).length) {
-    return { rows: [{ k: "Headers", v: "Couldn't read (CORS limit)", status: "warn" }], status: "n/a", statusClass: "warn" };
-  }
-
-  const server = (headers.server || "").toLowerCase();
-  let cdn: string | null = null;
-  let waf: string | null = null;
-  if (headers["cf-ray"] || server.includes("cloudflare")) { cdn = "Cloudflare"; waf = "Cloudflare"; }
-  if (headers["x-amz-cf-id"] || server.includes("cloudfront")) cdn = cdn || "AWS CloudFront";
-  if (server.includes("fastly") || (headers["x-served-by"] || "").includes("cache")) cdn = cdn || "Fastly";
-  if (headers["x-akamai-transformed"] || server.includes("akamai")) cdn = cdn || "Akamai";
-  if (headers["x-sucuri-id"] || headers["x-sucuri-cache"]) { cdn = cdn || "Sucuri"; waf = waf || "Sucuri"; }
-  if ((headers["x-cdn"] || "").toLowerCase().includes("incapsula") || headers["x-iinfo"]) { cdn = cdn || "Imperva"; waf = waf || "Imperva Incapsula"; }
-  if (headers["x-amzn-requestid"] || headers["x-amz-apigw-id"]) waf = waf || "AWS WAF/API GW";
-  ctx.cdn = cdn || ctx.cdn;
-  ctx.waf = waf || undefined;
-
-  const checks: [string, string][] = [
-    ["strict-transport-security", "HSTS"],
-    ["content-security-policy", "CSP"],
-    ["x-frame-options", "X-Frame-Options"],
-    ["x-content-type-options", "X-Content-Type-Options"],
-    ["referrer-policy", "Referrer-Policy"],
-    ["permissions-policy", "Permissions-Policy"],
-  ];
-  const present = checks.filter(([h]) => headers[h]).length;
-  const grade = ["F", "F", "E", "D", "C", "B", "A"][present] || "A";
-
-  const rows: Row[] = [{ k: "Header grade", v: `${grade} · ${present}/${checks.length}`, status: present >= 5 ? "ok" : present >= 3 ? "warn" : "bad" }];
-  for (const [h, label] of checks) rows.push({ k: label, v: headers[h] || "Not set", status: headers[h] ? "ok" : "bad" });
-  if (headers.server) rows.push({ k: "Server", v: headers.server, status: "info" });
-  if (headers["x-powered-by"]) rows.push({ k: "X-Powered-By", v: headers["x-powered-by"], status: "warn" });
-  if (cdn) rows.push({ k: "CDN", v: cdn, status: "info" });
-  if (waf) rows.push({ k: "WAF", v: waf, status: "ok" });
-
-  return { rows, status: "grade " + grade, statusClass: present >= 5 ? "ok" : present >= 3 ? "warn" : "bad" };
-}
-
 const TECH_SIGNATURES: [string, string, string][] = [
   ["wp-content", "CMS", "WordPress"], ["__next_data__", "Framework", "Next.js"], ["data-reactroot", "Framework", "React"],
   ["cdn.shopify", "CMS", "Shopify"], ["squarespace", "CMS", "Squarespace"], ["drupal", "CMS", "Drupal"],
@@ -478,61 +392,6 @@ const TECH_SIGNATURES: [string, string, string][] = [
   ["paypal", "Payments", "PayPal"], ["recaptcha", "Security", "reCAPTCHA"], ["hcaptcha", "Security", "hCaptcha"],
   ["cloudflare", "Infra", "Cloudflare"], ["fonts.googleapis", "Fonts", "Google Fonts"],
 ];
-
-async function moduleTech(host: string, ctx: { server?: string; cdn?: string }): Promise<ModuleResult> {
-  const { body } = await corsBody("https://" + host);
-  if (!body) return { rows: [{ k: "Tech", v: "Couldn't fetch homepage", status: "warn" }], status: "n/a", statusClass: "warn" };
-
-  const lower = body.toLowerCase();
-  const buckets: Record<string, string[]> = { CMS: [], Framework: [], JS: [], Analytics: [], Payments: [], Security: [], Fonts: [], Infra: [] };
-  for (const [needle, bucket, label] of TECH_SIGNATURES) {
-    if (lower.includes(needle) && !buckets[bucket].includes(label)) buckets[bucket].push(label);
-  }
-  if (ctx.server) buckets.Infra.push("Server: " + ctx.server);
-  if (ctx.cdn) buckets.Infra.push(ctx.cdn);
-
-  const rows: Row[] = Object.keys(buckets).map((bucket) => {
-    const values = [...new Set(buckets[bucket])];
-    return { k: bucket, v: values.length ? values.join(", ") : "-", status: values.length ? "ok" : "none" };
-  });
-  const total = Object.values(buckets).reduce((sum, v) => sum + v.length, 0);
-  return { rows, status: `${total} detected`, statusClass: total ? "ok" : "warn" };
-}
-
-async function moduleWayback(host: string): Promise<ModuleResult> {
-  const availability = await fetchJson<any>(`https://archive.org/wayback/available?url=${encodeURIComponent(host)}`);
-  const closest = availability?.archived_snapshots?.closest;
-  let cdx = await fetchJson<any[]>(
-    `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(host)}/*&output=json&collapse=urlkey&limit=40&filter=statuscode:200`
-  );
-  if (!cdx) {
-    cdx = await corsJson<any[]>(
-      `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(host)}/*&output=json&collapse=urlkey&limit=40&filter=statuscode:200`
-    );
-  }
-  let count: number | null = null;
-  let first: string | null = null;
-  let last: string | null = null;
-  if (Array.isArray(cdx) && cdx.length > 1) {
-    const entries = cdx.slice(1);
-    count = entries.length;
-    const stamps = entries.map((e) => e[1]).sort();
-    first = stamps[0];
-    last = stamps[stamps.length - 1];
-  }
-  const fmt = (s: string | null) => (s ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : "");
-
-  return {
-    rows: [
-      { k: "Latest snapshot", v: closest ? fmt(closest.timestamp) : "-", status: closest ? "ok" : "none" },
-      { k: "First seen", v: fmt(first) },
-      { k: "Last seen", v: fmt(last) },
-      { k: "Captured URLs", v: count != null ? String(count) : "", status: "info" },
-    ],
-    status: count ? `${count} caps` : "none",
-    statusClass: count ? "ok" : "warn",
-  };
-}
 
 function modulePivots(target: Target): ModuleResult {
   const v = target.value;
@@ -588,14 +447,8 @@ function classifyTarget(raw: string): Target | null {
 const MODULE_META: Record<string, { title: string; icon: React.ComponentType<{ className?: string }> }> = {
   dns: { title: "DNS Records", icon: Network },
   whois: { title: "WHOIS / RDAP", icon: FileText },
-  geo: { title: "GeoIP & Map", icon: MapPin },
-  ports: { title: "Ports & CVEs", icon: ShieldAlert },
-  certs: { title: "TLS Certificates", icon: ShieldCheck },
-  subs: { title: "Subdomains", icon: Globe },
+  geo: { title: "GeoIP & Hosting", icon: MapPin },
   email: { title: "Email Authentication", icon: Mail },
-  headers: { title: "Security Headers", icon: Server },
-  tech: { title: "Technology Stack", icon: Cpu },
-  wayback: { title: "Wayback History", icon: History },
   pivots: { title: "Pivots & Links", icon: ExternalLink },
 };
 
@@ -712,9 +565,9 @@ export function OsintConsole() {
       const isIp = parsed.type === "ipv4" || parsed.type === "ipv6";
 
       const ids = isDomainLike
-        ? ["dns", "whois", "geo", "ports", "certs", "subs", "email", "headers", "tech", "wayback", "pivots"]
+        ? ["dns", "whois", "geo", "email", "pivots"]
         : isIp
-        ? ["geo", "ports", "pivots"]
+        ? ["geo", "pivots"]
         : ["pivots"];
 
       setModules(ids.map((id) => ({ id, title: MODULE_META[id].title, status: "…", statusClass: "", rows: [], loading: true })));
@@ -733,12 +586,13 @@ export function OsintConsole() {
         const apex = apexDomain(host);
         const jobs: Promise<unknown>[] = [];
 
-        jobs.push(
-          moduleDns(host, ctx)
-            .then((r) => setModule("dns", r))
-            .catch(() => setModule("dns", failWarn("dns", "DNS")))
-        );
-        await new Promise((r) => setTimeout(r, 100));
+        // GeoIP needs the A record that moduleDns writes into ctx, so this
+        // await is load-bearing: reading ctx.ips before DNS settled reported
+        // "no A record" for domains that plainly have one.
+        const dnsJob = moduleDns(host, ctx)
+          .then((r) => setModule("dns", r))
+          .catch(() => setModule("dns", failWarn("dns", "DNS")));
+        jobs.push(dnsJob);
 
         jobs.push(
           moduleWhois(apex)
@@ -746,6 +600,7 @@ export function OsintConsole() {
             .catch(() => setModule("whois", failWarn("whois", "WHOIS")))
         );
 
+        await dnsJob;
         const ip = ctx.ips?.[0];
         if (ip) {
           jobs.push(
@@ -753,22 +608,11 @@ export function OsintConsole() {
               .then((r) => setModule("geo", r))
               .catch(() => setModule("geo", failWarn("geo", "GeoIP")))
           );
-          jobs.push(
-            modulePorts(ip)
-              .then((r) => setModule("ports", r))
-              .catch(() => setModule("ports", failWarn("ports", "Ports")))
-          );
         } else {
           setModule("geo", { rows: [{ k: "geo", v: "Domain has no A record", status: "warn" }], status: "no IP", statusClass: "warn" });
-          setModule("ports", { rows: [{ k: "ports", v: "Domain has no A record", status: "warn" }], status: "no IP", statusClass: "warn" });
         }
 
-        jobs.push(moduleCerts(apex).then((r) => setModule("certs", r)).catch(() => setModule("certs", failWarn("certs", "Certs"))));
-        jobs.push(moduleSubdomains(apex).then((r) => setModule("subs", r)).catch(() => setModule("subs", failWarn("subs", "Subs"))));
         jobs.push(moduleEmailAuth(apex).then((r) => setModule("email", r)).catch(() => setModule("email", failWarn("email", "Email"))));
-        jobs.push(moduleHeaders(host, ctx).then((r) => setModule("headers", r)).catch(() => setModule("headers", failWarn("headers", "Headers"))));
-        jobs.push(moduleTech(host, ctx).then((r) => setModule("tech", r)).catch(() => setModule("tech", failWarn("tech", "Tech"))));
-        jobs.push(moduleWayback(host).then((r) => setModule("wayback", r)).catch(() => setModule("wayback", failWarn("wayback", "Wayback"))));
         setModule("pivots", modulePivots(parsed));
 
         const summaryTimer = setInterval(() => setSummary({ ...ctx }), 900);
@@ -778,7 +622,6 @@ export function OsintConsole() {
       } else if (isIp) {
         const jobs = [
           moduleGeo(parsed.value, ctx).then((r) => setModule("geo", r)).catch(() => setModule("geo", failWarn("geo", "GeoIP"))),
-          modulePorts(parsed.value).then((r) => setModule("ports", r)).catch(() => setModule("ports", failWarn("ports", "Ports"))),
         ];
         setModule("pivots", modulePivots(parsed));
         await Promise.allSettled(jobs);
@@ -868,7 +711,7 @@ export function OsintConsole() {
           </div>
 
           <div className="rounded-lg border border-border/40 bg-background/40 p-3 text-center text-xs text-muted-foreground">
-            Passive OSINT from public sources (DNS-over-HTTPS, RDAP, Shodan InternetDB, crt.sh, Archive.org). Data is
+            Passive OSINT from public sources (DNS-over-HTTPS, RDAP registries, ipwho.is). Data is
             real but read-only - no active scanning or exploitation. For active validation,{" "}
             <Link href="/#contact" className="text-primary hover:underline">
               request an assessment

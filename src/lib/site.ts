@@ -39,8 +39,9 @@ export const SOCIAL = {
 
 export const NAV_LINKS = [
   { label: "Services", href: "/#services", hasDropdown: true },
-  { label: "Pricing", href: "/#pricing" },
-  { label: "OSINT Console", href: "/osint-console" },
+  { label: "Engagement Models", href: "/#pricing" },
+  { label: "What to Expect", href: "/what-to-expect" },
+  { label: "Resources", href: "/resources" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/#contact" },
 ] as const;
@@ -56,7 +57,9 @@ export const FOOTER_SERVICES = [
 
 export const FOOTER_COMPANY = [
   { label: "About", href: "/about" },
+  { label: "What to Expect", href: "/what-to-expect" },
   { label: "Engagement Models", href: "/#pricing" },
+  { label: "Resources", href: "/resources" },
   { label: "OSINT Console", href: "/osint-console" },
   { label: "Contact", href: "/#contact" },
 ] as const;
@@ -176,26 +179,32 @@ export interface StatItem {
   sub: string;
 }
 
+/**
+ * Statements of operating model - not measurements.
+ * Each line describes something BlockSecBrain controls and a client can verify
+ * during an engagement. Do not reintroduce percentages, "0%/100%/Zero", or an
+ * SLA figure here: those read as guarantees the assessment cannot support.
+ */
 export const STATS: StatItem[] = [
   {
-    value: "Manual",
-    label: "Expert-Led Testing",
-    sub: "Web, Cloud, Mobile, Firmware & AI",
+    value: "No product sales",
+    label: "How we stay independent",
+    sub: "No hardware, software, referral fees, or commissions",
   },
   {
-    value: "0%",
-    label: "Vendor Bias / Sales Agenda",
-    sub: "100% Independent Validation",
+    value: "Reproduced",
+    label: "Before a finding is reported",
+    sub: "Validated and evidenced, never raw scanner output",
   },
   {
-    value: "< 24h",
-    label: "Critical Vulnerability SLA",
-    sub: "Immediate Triage & Escalation",
+    value: "Same day",
+    label: "Critical finding escalation",
+    sub: "Target response, on the path agreed in the rules of engagement",
   },
   {
-    value: "100%",
-    label: "Manual Proof-of-Concept",
-    sub: "Zero Noise or Scanner Swallowing",
+    value: "End to end",
+    label: "Who runs the engagement",
+    sub: "The team that scopes the work performs and reports it",
   },
 ];
 

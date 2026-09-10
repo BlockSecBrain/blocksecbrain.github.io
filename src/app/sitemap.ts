@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }[] = [
     { path: "", priority: 1.0, changeFrequency: "monthly" },
     { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/what-to-expect", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/resources", priority: 0.6, changeFrequency: "monthly" },
     { path: "/osint-console", priority: 0.7, changeFrequency: "monthly" },
     { path: "/privacy-policy", priority: 0.3, changeFrequency: "yearly" },
     { path: "/terms-of-service", priority: 0.3, changeFrequency: "yearly" },

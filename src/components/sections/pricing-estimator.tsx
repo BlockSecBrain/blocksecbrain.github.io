@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import {
   PRICING,
   SEVERITY_ORDER,
+  MINIMUM_ENGAGEMENT_FEE,
   formatCurrency,
   type Severity,
 } from "@/lib/pricing";
@@ -92,9 +93,24 @@ export function PricingEstimator() {
           ))}
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          Final pricing is confirmed after a scope walkthrough. If no
-          vulnerabilities are verified, you pay only the minimum engagement fee
-          agreed in writing during scoping.
+          {MINIMUM_ENGAGEMENT_FEE !== null ? (
+            <>
+              Hybrid engagements start at $
+              {formatCurrency(MINIMUM_ENGAGEMENT_FEE)}. That floor covers
+              scoping, testing and reporting, and is what you pay if no findings
+              meet the verified criteria. Anything above it is per verified
+              finding, at the rates shown.
+            </>
+          ) : (
+            <>
+              Per-finding rates are shown above. Hybrid engagements also carry a
+              minimum fee covering scoping, testing and reporting - it is
+              confirmed in writing during scoping, before any testing begins,
+              and it is what you pay if no findings meet the verified criteria.
+              Ask for it on the first call; we will not start work without it
+              agreed.
+            </>
+          )}
         </p>
         <Button asChild className="mt-4 w-full cyber-glow">
           <a href="/#contact">

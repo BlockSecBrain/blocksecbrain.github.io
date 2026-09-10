@@ -24,7 +24,8 @@ import { BUSINESS, SOCIAL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "BlockSecBrain is a team of independent cybersecurity specialists. No hardware sales, no vendor agenda - just expert-driven, outcome-focused testing across firmware, cloud, applications, and AI.",
+    "Independent cybersecurity specialists. No product sales, no vendor commissions - outcome-focused testing across firmware, cloud, applications and AI.",
+  alternates: { canonical: "/about" },
 };
 
 const VALUES = [
@@ -46,7 +47,7 @@ const VALUES = [
   {
     icon: HeartHandshake,
     title: "Client-First",
-    desc: "Post-remediation retests at a reduced rate, plus direct engineer access throughout.",
+    desc: "Direct engineer access throughout, and discounted retesting once you have patched.",
   },
 ];
 
@@ -102,7 +103,7 @@ const METHODOLOGY = [
   {
     num: "06",
     title: "Verification Retest",
-    desc: "Once your team patches the findings, we re-test every fix to confirm the vulnerability is genuinely closed.",
+    desc: "Once your team patches the findings, we re-test each fix to confirm it holds. Priced separately, agreed at scoping.",
   },
 ];
 
@@ -116,8 +117,8 @@ const FAQ_ITEMS = [
     a: "Every engagement is led by senior researchers from start to finish. We do not hand testing off to junior staff after scoping. The engineers who scope the assessment are the same ones who execute it, report it, and support remediation.",
   },
   {
-    q: "Is a verification retest included?",
-    a: "Yes. Once your team has patched the reported findings, we re-test every remediated issue to confirm the fix is effective and the vulnerability is genuinely closed. Post-remediation retesting is offered at a reduced rate confirmed during scoping, with no hidden fees. We don't impose an arbitrary time limit, because patching timelines vary and new vulnerabilities emerge continuously.",
+    q: "Do you retest after we patch?",
+    a: "Yes. Once your team has patched the reported findings, we re-test each remediated issue to confirm the fix holds. Retesting is a separate, discounted engagement rather than part of the original fee - the rate is agreed in writing during scoping, with no hidden charges. We don't impose a time limit on when you can request it, because patching timelines vary.",
   },
   {
     q: "How is this different from an automated scan or a standard VAPT?",
@@ -357,7 +358,7 @@ export default function AboutPage() {
             </span>
             <span className="flex items-center gap-2">
               <HeartHandshake className="size-4 text-primary" />
-              Post-remediation retest available
+              Discounted post-remediation retest
             </span>
           </div>
         </div>

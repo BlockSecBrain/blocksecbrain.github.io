@@ -24,7 +24,7 @@ const FLOW_STEPS = [
   },
   {
     icon: FileSearch,
-    title: "Analyze",
+    title: "Analyse",
     desc: "Manual review of logic, controls, and trust boundaries.",
   },
   {

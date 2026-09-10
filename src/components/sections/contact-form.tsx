@@ -248,8 +248,12 @@ export function ContactForm() {
                   onChange={(e) => setMessage(e.target.value)}
                   required
                   rows={5}
-                  placeholder="What are you building? What attack surface concerns you? Any compliance drivers?"
+                  placeholder="What are you building? Which systems are in scope? Any compliance drivers?"
                 />
+                <p className="text-xs text-muted-foreground">
+                  Keep this high level - we sign a mutual NDA before any
+                  sensitive technical detail is shared.
+                </p>
               </div>
               <Button
                 type="submit"
@@ -266,7 +270,11 @@ export function ContactForm() {
               </Button>
               <p className="text-center text-xs text-muted-foreground">
                 By submitting, you agree to be contacted about your request.
-                We never share your data.
+                Your enquiry is used only to respond to you - see our{" "}
+                <a href="/privacy-policy" className="underline hover:text-primary">
+                  Privacy Policy
+                </a>
+                .
               </p>
             </form>
           )}

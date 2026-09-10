@@ -9,6 +9,7 @@ import {
   Workflow,
   Boxes,
   ShieldCheck,
+  Crosshair,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,6 @@ const DELIVERABLES = [
   "Technical Findings Report",
   "Executive Summary",
   "Remediation Tracker",
-  "Retest Certificate",
   "Attack Path Narrative",
   "Debrief Session",
   "Risk Rating Model",
@@ -128,6 +128,49 @@ export function ServicePage({ slug }: { slug: string }) {
         </div>
       </section>
 
+      {/* What We Try To Prove */}
+      <section className="border-b border-border/60 py-14 md:py-20">
+        <div className="container mx-auto max-w-7xl px-4">
+          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
+            <div>
+              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
+                <Crosshair className="size-4" />
+                Objectives
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight">
+                What We Try to Prove
+              </h2>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Testing is driven by attacker objectives, not a checklist. These
+                are the questions we set out to answer.
+              </p>
+            </div>
+            <div>
+              <p className="mb-4 text-sm font-medium">
+                Within the agreed scope, can an attacker:
+              </p>
+              <ul className="space-y-2.5">
+                {service.provePoints.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-3 rounded-lg border border-border/60 bg-card/50 p-4 text-sm"
+                  >
+                    <Crosshair className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Which of these apply is set during scoping. We test the
+                scenarios agreed for your environment and report what the
+                testing established - not every scenario that could
+                theoretically exist.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Methodology */}
       <section className="border-b border-border/60 py-14 md:py-20">
         <div className="container mx-auto max-w-7xl px-4">
@@ -182,6 +225,11 @@ export function ServicePage({ slug }: { slug: string }) {
                   <span className="text-sm font-medium">{d}</span>
                 </div>
               ))}
+              <p className="col-span-full mt-2 text-sm text-muted-foreground">
+                Once you have patched, retesting and a retest report are
+                available as a separate, discounted engagement - the rate is
+                agreed in writing during scoping.
+              </p>
             </div>
           </div>
         </div>
@@ -323,6 +371,7 @@ export function generateServiceMetadata(slug: string) {
   if (!service) return { title: "Service" };
   return {
     title: service.title,
-    description: service.heroDesc,
+    description: service.metaDesc,
+    alternates: { canonical: `/${service.slug}` },
   };
 }

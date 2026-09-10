@@ -6,7 +6,8 @@ import { OsintConsole } from "@/components/sections/osint-console";
 export const metadata: Metadata = {
   title: "OSINT Console - Attack-Surface Discovery",
   description:
-    "Enter a domain, IP, ASN, or email. The console detects the type and fires every passive intelligence module at once - DNS, WHOIS, Shodan ports, certificate transparency, subdomains, email security, and tech stack fingerprinting.",
+    "Passive attack-surface reconnaissance: DNS records, WHOIS/RDAP registration, GeoIP and hosting, and email authentication posture.",
+  alternates: { canonical: "/osint-console" },
 };
 
 export default function OsintConsolePage() {
@@ -28,13 +29,14 @@ export default function OsintConsolePage() {
           </span>
         </div>
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-          Attack-surface discovery, with real data
+          Passive attack-surface discovery
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
           Enter a domain, IP, ASN, or email. The console detects the type and
-          fires every passive intelligence module at once - real DNS records,
-          WHOIS, Shodan ports, certificate transparency, subdomains, email
-          security, tech stack, and more.
+          runs the available passive intelligence modules - real DNS records,
+          WHOIS/RDAP registration, GeoIP and hosting, and email authentication
+          posture. Where an upstream source cannot be reached, the module says
+          so rather than reporting an empty result.
         </p>
       </div>
 

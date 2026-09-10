@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Terms of Service",
   description:
     "Rules and guidelines that govern the use of BlockSecBrain services and website content.",
+  alternates: { canonical: "/terms-of-service" },
 };
 
 const SECTIONS = [

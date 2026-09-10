@@ -21,8 +21,16 @@ export interface ServiceData {
   title: string;
   shortDesc: string;
   heroDesc: string;
+  /** <=160 chars - used as the page meta description. */
+  metaDesc: string;
   bullets: string[];
   focusAreas: string[];
+  /**
+   * Attacker questions the assessment sets out to answer. Phrased as
+   * possibilities, not guarantees - we test these within the agreed scope,
+   * we do not claim to test every scenario that could exist.
+   */
+  provePoints: string[];
   methodology: ServiceMethodologyStep[];
   coverage: ServiceCoverageGroup[];
   standards: string[];
@@ -40,6 +48,8 @@ export const SERVICES: ServiceData[] = [
       "Adversarial security testing for LLMs, GenAI applications, agentic systems, and shadow AI. Aligned to OWASP Top 10 for LLM Applications, NIST AI RMF, and MITRE ATLAS.",
     heroDesc:
       "Adversarial security testing for LLMs, GenAI applications, agentic systems, and shadow AI. Aligned to OWASP Top 10 for LLM Applications, NIST AI RMF, and MITRE ATLAS.",
+    metaDesc:
+      "Adversarial testing for LLMs, GenAI apps, agentic systems and shadow AI. Aligned to OWASP LLM Top 10, NIST AI RMF and MITRE ATLAS.",
     bullets: [
       "OWASP LLM Top 10 + MITRE ATLAS mapping",
       "Guardrail hardening recommendations",
@@ -50,6 +60,13 @@ export const SERVICES: ServiceData[] = [
       "Agentic AI tool-call abuse & excessive agency",
       "Shadow AI discovery & governance",
       "AI supply chain & model integrity review",
+    ],
+    provePoints: [
+      "Manipulate prompts to bypass the system prompt or safety controls?",
+      "Extract sensitive data from context, retrieved documents, or training material?",
+      "Poison retrieval sources so later answers are attacker-controlled?",
+      "Abuse connected tools or function calls to act beyond the agent's intended scope?",
+      "Escalate an agent's permissions or chain tool calls into a higher-impact action?",
     ],
     methodology: [
       {
@@ -107,7 +124,7 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "What's different about testing AI systems vs. a normal web app?",
-        a: "Traditional web testing focuses on input validation and access control. AI systems introduce new attack surfaces: prompt manipulation, tool-call abuse, training-data leakage, and agent permission boundaries. We test all of these with adversarial techniques purpose-built for generative models.",
+        a: "Traditional web testing focuses on input validation and access control. AI systems introduce new attack surfaces: prompt manipulation, tool-call abuse, training-data leakage, and agent permission boundaries. We test these with adversarial techniques purpose-built for generative models, scoped to your deployment.",
       },
       {
         q: "Do you test agentic / tool-calling AI systems?",
@@ -133,6 +150,8 @@ export const SERVICES: ServiceData[] = [
       "Enterprise web application penetration testing covering OWASP Top 10, API security, business logic abuse, and authentication flaws with manual exploitation and proof-of-concept evidence.",
     heroDesc:
       "Enterprise web application penetration testing covering OWASP Top 10, API security, business logic abuse, and authentication flaws with manual exploitation and proof-of-concept evidence.",
+    metaDesc:
+      "Web and API penetration testing across OWASP Top 10, business logic and authentication, with manual exploitation and evidenced findings.",
     bullets: [
       "Proof-driven findings with PoC evidence",
       "Risk-rated remediation roadmap",
@@ -143,6 +162,13 @@ export const SERVICES: ServiceData[] = [
       "Business logic & workflow abuse paths",
       "API security & trust boundary testing",
       "AI-assisted recon & exploit chaining",
+    ],
+    provePoints: [
+      "Reach another tenant's or another user's data?",
+      "Move from an unauthenticated position to an authenticated one?",
+      "Escalate from a standard user to an administrative role?",
+      "Abuse business logic to obtain value the workflow never intended to grant?",
+      "Chain several low-severity weaknesses into a single high-impact path?",
     ],
     methodology: [
       {
@@ -200,15 +226,15 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Do you test APIs as well as the front end?",
-        a: "Yes. Every web engagement includes API testing - REST, GraphQL, gRPC, and WebSocket endpoints. We test authentication, authorisation, input validation, and business-logic flaws across the full API surface.",
+        a: "Yes. API testing is included by default in web engagements and confirmed at scoping - REST, GraphQL, gRPC, and WebSocket endpoints. We test authentication, authorisation, input validation, and business-logic flaws across the agreed API surface."
       },
       {
         q: "How do you handle business logic flaws automated scanners miss?",
         a: "Business-logic flaws require manual analysis. We model your workflows, identify abuse paths, and manually validate each one with proof-of-concept evidence - something no scanner can do reliably.",
       },
       {
-        q: "Is a retest included?",
-        a: "Yes. Once your team has patched the reported findings, we re-test every remediated issue to confirm the fix is effective and the vulnerability is genuinely closed. Post-remediation retesting is offered at a reduced rate confirmed during scoping, with no hidden fees. We don't impose an arbitrary time limit, because patching timelines vary and new vulnerabilities emerge continuously.",
+        q: "Do you retest after we patch?",
+        a: "Yes. Once your team has patched the reported findings, we re-test each remediated issue to confirm the fix holds. Retesting is a separate, discounted engagement rather than part of the original fee - the rate is agreed in writing during scoping, with no hidden charges. We don't impose a time limit on when you can request it, because patching timelines vary.",
       },
     ],
     related: ["ai-security", "mobile-application-security", "cloud-security"],
@@ -222,6 +248,8 @@ export const SERVICES: ServiceData[] = [
       "Android and iOS application penetration testing covering OWASP MASVS, insecure storage, runtime tampering, API trust boundaries, and platform hardening.",
     heroDesc:
       "Android and iOS application penetration testing covering OWASP MASVS, insecure storage, runtime tampering, API trust boundaries, and platform hardening.",
+    metaDesc:
+      "Android and iOS penetration testing across OWASP MASVS: insecure storage, runtime tampering, API trust boundaries and platform hardening.",
     bullets: [
       "OWASP MASVS-aligned findings",
       "Store-readiness hardening plan",
@@ -232,6 +260,13 @@ export const SERVICES: ServiceData[] = [
       "Secure storage & secret/token review",
       "Root/jailbreak & runtime hook testing",
       "API & backend trust boundary validation",
+    ],
+    provePoints: [
+      "Recover secrets, tokens, or keys from the package or device storage?",
+      "Intercept or modify traffic despite the app's transport protections?",
+      "Bypass root, jailbreak, or tamper detection at runtime?",
+      "Reach backend functionality the app's own interface does not expose?",
+      "Reuse credentials or session material extracted from one device elsewhere?",
     ],
     methodology: [
       {
@@ -311,6 +346,8 @@ export const SERVICES: ServiceData[] = [
       "Cloud security assessment across AWS, Azure, GCP, and Kubernetes covering IAM privilege paths, workload hardening, network exposure, and CIS benchmark alignment.",
     heroDesc:
       "Cloud security assessment across AWS, Azure, GCP, and Kubernetes covering IAM privilege paths, workload hardening, network exposure, and CIS benchmark alignment.",
+    metaDesc:
+      "AWS, Azure, GCP and Kubernetes assessment covering IAM privilege paths, workload hardening, network exposure and CIS alignment.",
     bullets: [
       "Identity attack-path maps",
       "CSPM-aligned hardening plan",
@@ -321,6 +358,13 @@ export const SERVICES: ServiceData[] = [
       "Container & workload runtime hardening",
       "Network exposure & data path validation",
       "CIS benchmark & CSPM alignment",
+    ],
+    provePoints: [
+      "Escalate privileges from a low-privilege identity toward account control?",
+      "Reach secrets in key vaults, parameter stores, or environment configuration?",
+      "Move laterally between accounts, subscriptions, projects, or environments?",
+      "Abuse CI/CD pipelines or their credentials to influence what reaches production?",
+      "Reach sensitive workloads or data stores from an internet-facing entry point?",
     ],
     methodology: [
       {
@@ -400,6 +444,8 @@ export const SERVICES: ServiceData[] = [
       "Network perimeter and infrastructure penetration testing covering firewall rule review, segmentation validation, Active Directory attack paths, and detection coverage.",
     heroDesc:
       "Network perimeter and infrastructure penetration testing covering firewall rule review, segmentation validation, Active Directory attack paths, and detection coverage.",
+    metaDesc:
+      "Network and infrastructure testing: firewall rule review, segmentation validation, Active Directory attack paths and detection coverage.",
     bullets: [
       "Segmentation & firewall hardening plan",
       "AD attack-path & privilege gap analysis",
@@ -410,6 +456,13 @@ export const SERVICES: ServiceData[] = [
       "Network architecture & segmentation validation",
       "Active Directory privilege & trust path testing",
       "Logging, monitoring & detection assessment",
+    ],
+    provePoints: [
+      "Cross a segmentation boundary that is assumed to hold?",
+      "Move from a standard domain account toward domain administrative control?",
+      "Abuse trust relationships between domains, forests, or network zones?",
+      "Reach management interfaces that should not be reachable from that position?",
+      "Operate without the activity being detected by your existing monitoring?",
     ],
     methodology: [
       {
@@ -471,7 +524,7 @@ export const SERVICES: ServiceData[] = [
       },
       {
         q: "Will this disrupt production network traffic?",
-        a: "No. All testing is operations-safe. We coordinate timing windows, avoid disruptive techniques on production segments, and follow agreed rules of engagement throughout the assessment.",
+        a: "Testing is planned to avoid disruption. We agree timing windows in advance, avoid disruptive techniques on production segments without written approval, and work to the rules of engagement throughout. Any test carrying operational risk is identified during scoping and run only with your sign-off.",
       },
       {
         q: "Do you validate our detection coverage, not just find gaps?",
@@ -489,6 +542,8 @@ export const SERVICES: ServiceData[] = [
       "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. RED & CRA product readiness.",
     heroDesc:
       "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. RED & CRA product readiness.",
+    metaDesc:
+      "IoT and OT testing across firmware, hardware interfaces and industrial protocols, with IEC 62443 alignment and RED/CRA product readiness.",
     bullets: [
       "IEC 62443 compliance evidence",
       "RED & CRA product readiness validation",
@@ -499,6 +554,13 @@ export const SERVICES: ServiceData[] = [
       "Network & protocol analysis (Modbus, OPC-UA, MQTT)",
       "Data & access control review",
       "Industrial OT & safety-instrumented system testing",
+    ],
+    provePoints: [
+      "Extract firmware and recover keys, credentials, or logic from it?",
+      "Reach exposed debug interfaces such as JTAG, SWD, or UART?",
+      "Bypass secure boot, signature verification, or anti-rollback controls?",
+      "Manipulate the update mechanism to install attacker-supplied firmware?",
+      "Pivot from a single device into the wider network or its cloud services?",
     ],
     methodology: [
       {
@@ -555,7 +617,7 @@ export const SERVICES: ServiceData[] = [
     faqs: [
       {
         q: "Is testing safe to run on live industrial systems?",
-        a: "Yes. All OT testing is operations-safe. We coordinate with your control engineers, use read-only techniques on production systems, and isolate disruptive tests to staging or maintenance windows.",
+        a: "OT testing follows agreed operations-safe constraints. We coordinate with your control engineers, use read-only techniques on production systems, and confine any potentially disruptive test to staging or an agreed maintenance window. The specific constraints are set in the rules of engagement before testing begins.",
       },
       {
         q: "Do you test firmware as well as the network layer?",

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "How BlockSecBrain handles website inquiries, assessment scoping details, and communication data.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 const SECTIONS = [
@@ -26,17 +27,17 @@ const SECTIONS = [
   {
     num: "4",
     title: "Third-Party Form Processing",
-    body: "The website contact form may use a secure form-processing provider to transmit inquiries. You can always use direct email instead if your organisation requires a specific communication path.",
+    body: "The contact form transmits your enquiry through a Cloudflare Worker operated by BlockSecBrain, which forwards it to our business email. The form sets no cookies and the website runs no analytics, advertising, or third-party tracking scripts. If your organisation requires a specific communication path, you can email us directly instead.",
   },
   {
     num: "5",
     title: "Data Retention",
-    body: "We retain inquiry data only as long as necessary to respond to your request and maintain communication records. Engagement-specific data is handled under the terms of the signed Statement of Work and NDA.",
+    body: "Enquiries that do not lead to an engagement are retained for up to 24 months so we can pick up a later conversation, then deleted. Engagement data - including testing evidence and reports - is handled under the signed Statement of Work and NDA, which set out storage, access, retention and destruction for that engagement specifically. You can ask us to delete your enquiry at any time.",
   },
   {
     num: "6",
-    title: "Contact",
-    body: "For privacy questions or data handling requests, contact sales@blocksecbrain.com.",
+    title: "Contact & Security Reporting",
+    body: "For privacy questions, data access requests, or deletion requests, contact info@blocksecbrain.com. To report a security issue with this website or our infrastructure, see our security.txt or email info@blocksecbrain.com - we will acknowledge and will not pursue action against good-faith research.",
   },
 ];
 

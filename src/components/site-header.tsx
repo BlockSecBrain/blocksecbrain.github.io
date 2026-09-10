@@ -15,6 +15,29 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [servicesOpen, setServicesOpen] = React.useState(false);
+  const servicesRef = React.useRef<HTMLDivElement>(null);
+
+  // Close the Services menu on Escape, and when focus or a click leaves it.
+  React.useEffect(() => {
+    if (!servicesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setServicesOpen(false);
+        servicesRef.current?.querySelector("button")?.focus();
+      }
+    };
+    const onAway = (e: Event) => {
+      if (!servicesRef.current?.contains(e.target as Node)) setServicesOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onAway);
+    document.addEventListener("focusin", onAway);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onAway);
+      document.removeEventListener("focusin", onAway);
+    };
+  }, [servicesOpen]);
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -59,25 +82,41 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 lg:flex">
           {/* Services dropdown */}
           <div
+            ref={servicesRef}
             className="relative"
             onMouseEnter={() => setServicesOpen(true)}
             onMouseLeave={() => setServicesOpen(false)}
           >
             <button
+              type="button"
               className="flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-foreground"
               aria-expanded={servicesOpen}
+              aria-controls="services-menu"
+              aria-haspopup="true"
+              onClick={() => setServicesOpen((o) => !o)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setServicesOpen(true);
+                }
+              }}
             >
               Services
-              <ChevronDown className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+              <ChevronDown
+                className={`size-3.5 transition-transform duration-200 ${
+                  servicesOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
             {servicesOpen && (
-              <div className="absolute left-0 top-full pt-2">
+              <div id="services-menu" className="absolute left-0 top-full pt-2">
                 <div className="w-80 rounded-xl border border-border/60 bg-card/95 p-2 shadow-xl backdrop-blur-xl">
                   {SERVICES.map((s) => (
                     <Link
                       key={s.slug}
                       href={`/${s.slug}`}
-                      className="flex flex-col gap-0.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/50"
+                      className="flex flex-col gap-0.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none"
+                      onClick={() => setServicesOpen(false)}
                     >
                       <span className="text-sm font-medium text-foreground">
                         {s.title}

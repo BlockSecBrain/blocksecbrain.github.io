@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -25,6 +26,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { PricingEstimator } from "@/components/sections/pricing-estimator";
+import { KillChain } from "@/components/sections/kill-chain";
+import { ServiceDirectory } from "@/components/sections/service-directory";
 import { ValidationFlow } from "@/components/sections/validation-flow";
 import { ContactForm } from "@/components/sections/contact-form";
 import { SecurityGlossary } from "@/components/sections/security-glossary";
@@ -38,6 +41,12 @@ import {
   CAPABILITIES,
   TOOL_GROUPS,
 } from "@/lib/site";
+
+// Title and description are inherited from the root layout defaults.
+// Only the canonical is set here, per-route.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const INDUSTRY_ICONS: Record<string, React.ElementType> = {
   car: Car,
@@ -62,8 +71,8 @@ const FAQ_ITEMS = [
     a: "Yes. We sign mutual NDAs before any technical discussion, follow strict OPSEC throughout the engagement, and restrict access to your data to the senior researchers running the assessment.",
   },
   {
-    q: "Is a verification retest included after we patch?",
-    a: "Yes. Once your team has patched the reported findings, we re-test every remediated issue to confirm the fix is effective and the vulnerability is genuinely closed. Post-remediation retesting is offered at a reduced rate confirmed during scoping, with no hidden fees. We don't impose an arbitrary time limit, because patching timelines vary and new vulnerabilities emerge continuously.",
+    q: "Do you retest after we patch?",
+    a: "Yes. Once your team has patched the reported findings, we re-test each remediated issue to confirm the fix holds. Retesting is a separate, discounted engagement rather than part of the original fee - the rate is agreed in writing during scoping, with no hidden charges. We don't impose a time limit on when you can request it, because patching timelines vary.",
   },
   {
     q: "Can you map findings to our compliance frameworks?",
@@ -132,7 +141,7 @@ const PRICING_TIERS = [
       "Web, mobile, API, and infrastructure testing",
       "Source code and wildcard domain coverage",
       "Scalable to any budget or team size",
-      "Post-remediation retest at a reduced rate",
+      "Post-remediation retest as a separate, discounted engagement",
     ],
     cta: "Start Hybrid Assessment",
     href: "/#contact",
@@ -160,78 +169,78 @@ const COMPARISON_ROWS = [
     category: "Independence",
     feature: "Sells hardware or software products",
     blocksecbrain: "Never",
-    typicalVendor: "Often",
-    reseller: "Always",
+    typicalVendor: "Frequently",
+    reseller: "Commonly",
   },
   {
     category: "Independence",
     feature: "Takes vendor referral fees / commissions",
     blocksecbrain: "Never",
     typicalVendor: "Sometimes",
-    reseller: "Always",
+    reseller: "Commonly",
   },
   {
     category: "Independence",
     feature: "Recommendations tied to a sales quota",
     blocksecbrain: "Never",
-    typicalVendor: "Often",
-    reseller: "Always",
+    typicalVendor: "Frequently",
+    reseller: "Commonly",
   },
   {
     category: "Expertise",
-    feature: "Every engagement led by senior researchers",
-    blocksecbrain: "Always",
+    feature: "Scoping team also tests, reports, and supports remediation",
+    blocksecbrain: "Standard",
     typicalVendor: "Sometimes",
     reseller: "Rarely",
   },
   {
     category: "Expertise",
-    feature: "Manual proof-of-concept for every finding",
-    blocksecbrain: "100%",
+    feature: "Reported findings carry manual proof-of-concept evidence",
+    blocksecbrain: "Standard",
     typicalVendor: "Mixed",
     reseller: "Rarely",
   },
   {
     category: "Expertise",
     feature: "Firmware / hardware / IoT-OT depth",
-    blocksecbrain: "Full",
-    typicalVendor: "Limited",
-    reseller: "None",
+    blocksecbrain: "Core focus",
+    typicalVendor: "Varies",
+    reseller: "Rarely",
   },
   {
     category: "Expertise",
     feature: "AI / LLM red-teaming capability",
-    blocksecbrain: "Full",
+    blocksecbrain: "Core focus",
     typicalVendor: "Emerging",
-    reseller: "None",
+    reseller: "Rarely",
   },
   {
     category: "Delivery",
-    feature: "Critical-vulnerability SLA",
-    blocksecbrain: "< 24h",
+    feature: "Critical-finding escalation",
+    blocksecbrain: "Same day",
     typicalVendor: "3-7 days",
     reseller: "Varies",
   },
   {
     category: "Delivery",
     feature: "Post-remediation retest",
-    blocksecbrain: "Minimal charge",
+    blocksecbrain: "Discounted",
     typicalVendor: "Paid add-on",
-    reseller: "None",
+    reseller: "Rarely",
   },
   {
     category: "Delivery",
     feature: "Multi-framework compliance mapping (one engagement)",
     blocksecbrain: "Yes",
     typicalVendor: "Sometimes",
-    reseller: "No",
+    reseller: "Rarely",
   },
   {
     category: "Value",
     feature: "Pay-per-finding (Hybrid) model",
     blocksecbrain: "Yes",
-    typicalVendor: "No",
-    reseller: "No",
+    typicalVendor: "Uncommon",
+    reseller: "Uncommon",
   },
   {
     category: "Value",
@@ -272,102 +281,6 @@ function SectionHeading({
   );
 }
 
-function HeroTerminal() {
-  return (
-    <div className="relative">
-      {/* Ambient glow behind terminal */}
-      <div className="glow-blue pointer-events-none absolute -inset-8 -z-10 blur-2xl" />
-
-      {/* Terminal window */}
-      <div className="relative rounded-2xl border border-primary/20 bg-card/60 p-1 backdrop-blur-xl cyber-glow">
-        <div className="rounded-xl bg-[#070b14]/90 p-4">
-          {/* Title bar */}
-          <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 font-mono text-xs text-muted-foreground">
-            <span>blocksecbrain - sample report output</span>
-            <span className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
-              Illustrative
-            </span>
-          </div>
-          {/* Terminal content */}
-          <div className="space-y-1 font-mono text-xs leading-relaxed">
-            <div>
-              <span className="text-emerald-400">$</span>{" "}
-              <span className="text-foreground">blocksecbrain scan</span>{" "}
-              <span className="text-foreground/70">--target=acme.io</span>{" "}
-              <span className="text-foreground/70">--depth=full</span>
-            </div>
-            <div className="text-muted-foreground">
-              <span className="text-primary">▸</span> Scope agreed &amp; rules of engagement confirmed
-            </div>
-            <div className="text-muted-foreground">
-              <span className="text-primary">▸</span> Recon: DNS, WHOIS, cert transparency, subdomains
-            </div>
-            <div className="text-muted-foreground">
-              <span className="text-primary">▸</span> Firmware extraction &amp; binary analysis
-            </div>
-            <div className="text-muted-foreground">
-              <span className="text-primary">▸</span> Cloud IAM attack-path mapping
-            </div>
-            <div className="text-muted-foreground">
-              <span className="text-primary">▸</span> LLM red-team: prompt injection &amp; tool-call abuse
-            </div>
-            <div className="mt-2 text-muted-foreground">
-              Findings independently reproduced and rated:
-            </div>
-            <div className="pl-3">
-              <span className="sev-critical">[!!] CRITICAL</span>{" "}
-              <span className="text-foreground">Boot chain signature bypass</span>
-            </div>
-            <div className="pl-3">
-              <span className="sev-high">[!!] HIGH</span>{" "}
-              <span className="text-foreground">IAM privilege escalation path</span>
-            </div>
-            <div className="pl-3">
-              <span className="sev-medium">[!] MEDIUM</span>{" "}
-              <span className="text-foreground">Prompt injection via RAG</span>
-            </div>
-            <div className="pl-3">
-              <span className="sev-low">[*] LOW</span>{" "}
-              <span className="text-foreground">Verbose error in /api/v2</span>
-            </div>
-            <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
-              <span>
-                <span className="text-emerald-400">[✓]</span>{" "}
-                <span className="text-foreground">
-                  Every finding evidenced with a proof-of-concept
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Floating pills */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          <ShieldCheck className="size-3" />
-          Independent Security Validation
-        </span>
-        <span className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-medium">
-          Firmware
-        </span>
-        <span className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-medium">
-          IoT / OT
-        </span>
-        <span className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-medium">
-          Cloud
-        </span>
-        <span className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-medium">
-          AI Security
-        </span>
-      </div>
-      <p className="mt-3 font-mono text-xs text-muted-foreground">
-        Assessment Pipeline · Scope → Test → Validate → Report
-      </p>
-    </div>
-  );
-}
-
 export default function HomePage() {
   return (
     <>
@@ -387,7 +300,8 @@ export default function HomePage() {
               </p>
               <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl xl:text-6xl">
                 We break things{" "}
-                <span className="text-glow text-primary">professionally</span> -
+                <span className="text-glow text-primary">professionally</span>{" "}
+                &ndash;{" "}
                 <br />
                 before attackers break your business.
               </h1>
@@ -408,10 +322,7 @@ export default function HomePage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/osint-console">
-                    <Terminal className="size-4" />
-                    Try Live OSINT Console
-                  </Link>
+                  <Link href="/what-to-expect">How an engagement works</Link>
                 </Button>
               </div>
 
@@ -443,36 +354,29 @@ export default function HomePage() {
 
             {/* Right: terminal mockup */}
             <div className="lg:col-span-5">
-              <HeroTerminal />
+              <ServiceDirectory />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== Independent Security Validation ===== */}
+      {/* ===== ATT&CK kill chain ===== */}
       <section className="border-b border-border/60 py-16 md:py-20">
         <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Attack Surfaces"
-            title="Independent Security Validation"
-            desc="Four attack surfaces. One expert-driven team. Every finding manually reproduced and evidenced."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { title: "Firmware", desc: "Boot chain, update paths, binaries", icon: Cpu },
-              { title: "IoT / OT", desc: "Protocols, field devices, industrial edge", icon: Factory },
-              { title: "Cloud", desc: "Identity, workloads, exposed services", icon: Cloud },
-              { title: "AI Security", desc: "LLM red teaming and agent guardrails", icon: Terminal },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
-              >
-                <card.icon className="mb-3 size-6 text-primary" />
-                <h3 className="font-semibold">{card.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{card.desc}</p>
-              </div>
-            ))}
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
+              How An Attack Actually Unfolds
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">
+              We follow the same path an attacker would
+            </h2>
+            <p className="mt-4 text-base text-muted-foreground md:text-lg">
+              Real intrusions are a chain, not a single flaw. We work the chain
+              end to end and stop where the rules of engagement say to stop.
+            </p>
+          </div>
+          <div className="mt-12">
+            <KillChain />
           </div>
         </div>
       </section>
@@ -539,6 +443,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ===== Independent Security Validation ===== */}
+      <section className="border-b border-border/60 py-16 md:py-20">
+        <div className="container mx-auto max-w-7xl px-4">
+          <SectionHeading
+            label="Attack Surfaces"
+            title="Independent Security Validation"
+            desc="Four attack surfaces. One expert-driven team. Every finding manually reproduced and evidenced."
+          />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { title: "Firmware", desc: "Boot chain, update paths, binaries", icon: Cpu },
+              { title: "IoT / OT", desc: "Protocols, field devices, industrial edge", icon: Factory },
+              { title: "Cloud", desc: "Identity, workloads, exposed services", icon: Cloud },
+              { title: "AI Security", desc: "LLM red teaming and agent guardrails", icon: Terminal },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
+              >
+                <card.icon className="mb-3 size-6 text-primary" />
+                <h3 className="font-semibold">{card.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ===== Industry Expertise ===== */}
       <section className="border-b border-border/60 py-16 md:py-20">
         <div className="container mx-auto max-w-7xl px-4">
@@ -572,7 +504,7 @@ export default function HomePage() {
         <div className="container mx-auto max-w-7xl px-4">
           <SectionHeading
             label="Our Services"
-            title="Real-World Security Testing With a Futuristic Enterprise Edge"
+            title="Six assessment types, matched to the attack surface you have"
             desc="Our specialists run real-world simulations to uncover risk, validate exploitability, and help your organisation remediate with confidence across enterprise, embedded, cloud, and AI attack surfaces."
           />
 
@@ -580,7 +512,7 @@ export default function HomePage() {
           <div className="mt-10 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card/50 p-6 md:p-8">
             <div className="mb-4 flex items-center gap-2">
               <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                New 2026 Service
+                Featured Service
               </span>
             </div>
             <h3 className="text-xl font-bold md:text-2xl">
@@ -831,8 +763,9 @@ export default function HomePage() {
             </table>
           </div>
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            Comparisons are illustrative of common industry patterns, not
-            specific named vendors.
+            Comparisons describe our own operating model alongside patterns we
+            commonly encounter in the market. They are illustrative, not claims
+            about any specific vendor or reseller.
           </p>
         </div>
       </section>
@@ -861,110 +794,6 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 cyber-grid opacity-20" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ContactForm />
-        </div>
-      </section>
-
-      {/* ===== OSINT Console Teaser ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-              Live OSINT Console
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">
-              Attack-surface discovery, with real data
-            </h2>
-            <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              Enter a domain, IP, ASN, or email. The console detects the type
-              and fires every passive intelligence module at once - DNS records,
-              WHOIS, Shodan ports, certificate transparency, subdomains, email
-              security, and tech stack fingerprinting.
-            </p>
-            <Button asChild size="lg" className="mt-8 cyber-glow">
-              <Link href="/osint-console">
-                <Search className="size-4" />
-                Open OSINT Console
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Self-Assessment ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4">
-          <SectionHeading
-            label="Self-Assessment"
-            title="Security Maturity Self-Assessment"
-            desc="Answer 6 questions across 6 security domains to get an instant maturity score, per-domain breakdown, and tailored service recommendations."
-          />
-          <div className="mt-8 rounded-2xl border border-border/60 bg-card/50 p-6 md:p-8">
-            <SelfAssessment />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Security Glossary ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Reference"
-            title="Security Glossary"
-            desc="A quick reference for the security terms, frameworks, and attack patterns we use across our engagements. Search or filter by domain."
-          />
-          <div className="mt-8">
-            <SecurityGlossary />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Tooling & Methodology ===== */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Tooling & Methodology"
-            title="Our security toolchain"
-            desc="We combine industry-standard tooling with custom AI-assisted pipelines. Vendor-neutral by design - we pick the right tool for each attack surface, not the one with the best reseller margin."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {TOOL_GROUPS.map((group) => (
-              <div
-                key={group.category}
-                className="rounded-xl border border-border/60 bg-card/50 p-5"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-semibold">{group.category}</h3>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {group.tools.length} tools
-                  </span>
-                </div>
-                <ul className="space-y-2">
-                  {group.tools.map((tool) => (
-                    <li key={tool.name}>
-                      <p className="text-sm font-medium">{tool.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {tool.desc}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 rounded-xl border border-border/60 bg-card/30 p-6">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Wrench className="size-4 text-primary" />
-              Tool-agnostic methodology
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Our assessments never rely on a single scanner&apos;s output.
-              Every finding is manually validated, reproduced, and evidenced -
-              tools accelerate, but senior researchers decide. We also build
-              custom tooling and AI-assisted discovery pipelines where
-              off-the-shelf tools fall short.
-            </p>
-          </div>
         </div>
       </section>
     </>

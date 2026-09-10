@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowUpRight, Mail, Clock, Linkedin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Clock, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   SITE,
@@ -34,10 +32,13 @@ export function SiteFooter() {
               Independent cybersecurity specialists. Firmware, hardware, cloud,
               and AI security assessments - with zero vendor bias.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/50 px-3 py-1 text-xs text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
-              Accepting Q3 engagements
-            </div>
+            <Link
+              href="/#contact"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/50 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              Discuss Your Assessment
+              <ArrowRight className="size-3" />
+            </Link>
           </div>
 
           {/* Services */}

@@ -48,6 +48,16 @@ export const PRICING: Record<Severity, SeverityPricing> = {
   },
 };
 
+/**
+ * Floor price for a Hybrid engagement, in USD.
+ *
+ * The estimator and FAQ both refer to "the agreed minimum engagement fee".
+ * Until this is set, the site must not imply a number it does not publish -
+ * leave it null and the copy stays honest. Set it to a real figure (e.g. 2500)
+ * and the estimator will show the floor automatically.
+ */
+export const MINIMUM_ENGAGEMENT_FEE: number | null = null;
+
 export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
 
 export function formatCurrency(value: number): string {
