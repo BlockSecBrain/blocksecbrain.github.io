@@ -19,7 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Pin bun: an unpinned setup-bun tracks latest, and the 1.4 release
+      # stopped running Prisma's postinstall, turning a green build red with
+      # no code change. Bump this deliberately, not implicitly.
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
       - run: bun install --frozen-lockfile
       - run: bun run build
       - uses: actions/upload-pages-artifact@v3
