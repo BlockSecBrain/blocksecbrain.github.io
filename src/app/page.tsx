@@ -90,7 +90,8 @@ export default function HomePage() {
             <div>
               <Eyebrow className="!text-brand-hi">Independent cybersecurity services</Eyebrow>
               <h1 className={`${H1_CLASS} mt-5 max-w-[20ch]`}>
-                We break things professionally &ndash; before attackers break your business.
+                <span className="text-fg-0">We break things professionally &ndash;</span>{" "}
+                <span className="text-brand">before attackers break your business.</span>
               </h1>
               <p className="mt-7 max-w-[60ch] text-lg leading-relaxed text-fg-1">
                 Firmware Security. Hardware Security. Penetration Testing.
