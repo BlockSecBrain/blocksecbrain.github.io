@@ -1,264 +1,503 @@
+/* src/app/globals.css — BlockSecBrain enterprise redesign. Charcoal base + darker .theme-navy bands (owner choice 2026-12-21, option 2). Single token source (F-19).
+   Token values come from docs/upgrade/04-design-system.md §4. tests/unit/tokens.test.ts reads this
+   file and checks the contrast of every token pair that 04 §4 lists. */
 @import "tailwindcss";
+/* Kept for the Radix dialog, select and accordion enter/exit classes (animate-in, fade-in-0, …). */
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
+/* ---------------------------------------------------------------------------
+   1. Custom properties (runtime source; the 3D scene and inline SVGs read these
+      through getComputedStyle / var()). Components never use raw hex.
+   --------------------------------------------------------------------------- */
 :root {
-  --radius: 0.75rem;
-  --background: #fcfcfc;
-  --foreground: #070b14;
-  --card: #ffffff;
-  --card-foreground: #070b14;
-  --popover: #ffffff;
-  --popover-foreground: #070b14;
-  --primary: #316ecd;
-  --primary-foreground: #fcfcfc;
-  --secondary: #ebeff5;
-  --secondary-foreground: #0c121a;
-  --muted: #ebeff5;
-  --muted-foreground: #2f3640;
-  --accent: #d3e6ff;
-  --accent-foreground: #0c121a;
-  --destructive: #bd001b;
-  --border: #d4d8de;
-  --input: #d4d8de;
-  --ring: #316ecd;
-  --chart-1: #316ecd;
-  --chart-2: #007277;
-  --chart-3: #986700;
-  --chart-4: #7a31ca;
-  --chart-5: #ff606a;
-  --sidebar: #fcfcfc;
-  --sidebar-foreground: #0c121a;
-  --sidebar-primary: #316ecd;
-  --sidebar-primary-foreground: #fcfcfc;
-  --sidebar-accent: #eef2f9;
-  --sidebar-accent-foreground: #11161f;
-  --sidebar-border: #dadee5;
-  --sidebar-ring: #316ecd;
+  color-scheme: dark;
+
+  /* Surfaces: charcoal and steel (owner choice 2026-12-21; AA contrast-checked in tokens.test.ts) */
+  --bg-0: #17191d; /* page */
+  --bg-1: #1d2025; /* bands, table heads */
+  --bg-2: #24272d; /* hover, open accordion */
+  --bg-3: #121417; /* inset wells */
+  --brand-wash: #1e2633; /* selected tint */
+  --nav-bg: rgb(18 20 23 / 0.96); /* solid bar, no backdrop-filter */
+  --selection: #2c3a52;
+  --scrim: rgb(0 0 0 / 0.6);
+
+  /* Lines */
+  --line-0: #23262b;
+  --line-1: #31353c;
+  --control-edge: #727a86; /* >= 3:1 on every surface */
+
+  /* Text */
+  --fg-0: #eceef1;
+  --fg-1: #b5bac2;
+  --fg-2: #969ca7;
+
+  /* Brand: a darker step of #4e90f7 for AA text and white-on-brand buttons */
+  --brand: #8db4e8;
+  --brand-hi: #b4d0f5;
+  --brand-ink: #0d1420;
+  --focus: #b4d0f5;
+
+  /* Semantic accents */
+  --trace: #d4935f;
+  --verified: #6cc59a;
+  --danger: #ff5d5a;
+  --probe: var(--fg-2);
+  --probe-active: var(--brand);
+
+  /* Severity (AA on light surfaces; the original values live in .theme-navy) */
+  --sev-critical: #ff5d5a;
+  --sev-high: #ff721b;
+  --sev-medium: #e6ad00;
+  --sev-low: #00b6be;
+
+  /* Layout (04 §8.0) */
+  --page-margin: clamp(16px, 4vw, 64px);
+  --gutter: 16px;
+  --header-h: 64px;
+  --section-pad: clamp(72px, 9vw, 160px);
+  --section-rhythm: clamp(48px, 5vw, 64px);
+  --row-min: 56px; /* ledger/rack/table rows */
+  --target-min: 44px; /* touch target floor (F-56) */
+
+  /* z-index scale (04 §5.6) */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-gauge: 30;
+  --z-header: 40;
+  --z-megamenu: 50;
+  --z-overlay: 60;
+  --z-sheet: 70;
+  --z-toast: 80;
+  --z-skip: 90;
+
+  /* Motion durations (04 §12) */
+  --dur-micro: 120ms; /* press */
+  --dur-hover: 180ms; /* hover colour/border, arrow nudge */
+  --dur-menu: 200ms; /* menus, tabs, toggles */
+  --dur-reveal: 480ms; /* section reveal */
+  --dur-strata: 640ms; /* layer lift/split, accordion */
+  --dur-draw: 900ms; /* SVG line draw */
+  --dur-crossfade: 600ms; /* poster -> canvas */
+  --stagger: 40ms; /* max 6 items => 240ms */
 }
 
-.dark {
-  --background: #050911;
-  --foreground: #eff2f5;
-  --card: #0b121d;
-  --card-foreground: #eff2f5;
-  --popover: #090f1a;
-  --popover-foreground: #eff2f5;
-  --primary: #4e90f7;
-  --primary-foreground: #03060d;
-  --secondary: #151b24;
-  --secondary-foreground: #eff2f5;
-  --muted: #11161e;
-  --muted-foreground: #989fa8;
-  --accent: #182437;
-  --accent-foreground: #eff2f5;
-  --destructive: #f94144;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #4e90f7;
-  --chart-1: #4e90f7;
-  --chart-2: #d19100;
-  --chart-3: #fb5a46;
-  --chart-4: #955be3;
-  --chart-5: #00a3aa;
-  --sidebar: #080d16;
-  --sidebar-foreground: #eff2f5;
-  --sidebar-primary: #4e90f7;
-  --sidebar-primary-foreground: #03060d;
-  --sidebar-accent: #151b24;
-  --sidebar-accent-foreground: #eff2f5;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #4e90f7;
+/* ---------------------------------------------------------------------------
+   1b. Dark navy scope. Any element with .theme-navy re-declares the tokens,
+       so every token-based component inside it renders on navy.
+   --------------------------------------------------------------------------- */
+.theme-navy {
+  color-scheme: dark;
+  --bg-0: #101215;
+  --bg-1: #15171b;
+  --bg-2: #1b1e22;
+  --bg-3: #0c0d10;
+  --brand-wash: #1e2633;
+  --nav-bg: rgb(6 10 18 / 0.94);
+  --selection: #2c3a52;
+  --scrim: rgb(0 0 0 / 0.6);
+  --line-0: #1d2024;
+  --line-1: #2a2d33;
+  --control-edge: #727a86;
+  --fg-0: #eceef1;
+  --fg-1: #b5bac2;
+  --fg-2: #969ca7;
+  --brand: #8db4e8;
+  --brand-hi: #b4d0f5;
+  --brand-ink: #0d1420;
+  --focus: #b4d0f5;
+  --trace: #d4935f;
+  --verified: #6cc59a;
+  --danger: #ff5d5a;
+  --sev-critical: #ff5d5a;
+  --sev-high: #ff721b;
+  --sev-medium: #e6ad00;
+  --sev-low: #00b6be;
+  background-color: var(--bg-0);
+  color: var(--fg-0);
 }
 
+@media (min-width: 768px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --btn-h: 48px;
+  }
+}
+@media (pointer: fine) {
+  :root {
+    --btn-h: 44px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2. Tailwind namespace resets: only system tokens exist (no stray palette)
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial; /* no glassmorphism anywhere (G-03) */
+  --animate-*: initial;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Tailwind theme (utilities): bg-bg-1, text-fg-1, border-control-edge, …
+   --------------------------------------------------------------------------- */
+@theme inline {
+  /* Colour */
+  --color-bg-0: var(--bg-0);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-brand-wash: var(--brand-wash);
+  --color-line-0: var(--line-0);
+  --color-line-1: var(--line-1);
+  --color-control-edge: var(--control-edge);
+  --color-fg-0: var(--fg-0);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-brand: var(--brand);
+  --color-brand-hi: var(--brand-hi);
+  --color-brand-ink: var(--brand-ink);
+  --color-focus: var(--focus);
+  --color-trace: var(--trace);
+  --color-verified: var(--verified);
+  --color-danger: var(--danger);
+  --color-probe: var(--probe);
+  --color-scrim: var(--scrim);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Fonts (variables set on <html> by next/font, F-32) */
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme {
+  /* Type scale (04 §6.2). Fluid between 360 and 1440 px */
+  --text-display: clamp(2.5rem, 1.6rem + 3.2vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 600;
+  --text-h2: clamp(1.875rem, 1.35rem + 2.2vw, 3rem);
+  --text-h2--line-height: 1.06;
+  --text-h2--letter-spacing: -0.028em;
+  --text-h2--font-weight: 600;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 600;
+  --text-h4: 1.0625rem;
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: -0.005em;
+  --text-h4--font-weight: 600;
+  --text-statement: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --text-statement--line-height: 1.3;
+  --text-statement--letter-spacing: -0.02em;
+  --text-statement--font-weight: 400;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.006em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem; /* 12 px FLOOR: nothing smaller anywhere (F-56) */
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+  --text-data: 0.875rem;
+  --text-data--line-height: 1.45;
+  --text-data--font-weight: 500;
+  --text-readout: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  --text-readout--line-height: 1;
+  --text-readout--letter-spacing: -0.02em;
+  --text-readout--font-weight: 500;
+
+  /* Spacing: 4 px base. Scale used: 1,2,3,4,6,8,12,16,24,32,40 (= 4..160 px) */
+  --spacing: 0.25rem;
+  --spacing-section: var(--section-pad);
+  --spacing-rhythm: var(--section-rhythm);
+  --spacing-target: var(--target-min);
+
+  /* Containers (04 §8.0) */
+  --container-sheet: 85rem; /* 1360 px outer */
+  --container-content: 80rem; /* 1280 px content */
+  --container-bleed: 100rem; /* 1600 px: hero canvas bleed at >= 1920 */
+  --container-menu: 47.5rem; /* 760 px mega-menu */
+
+  /* Breakpoints (QA sweep: 360 base, 390, 768, 1024, 1440, 1920, 2560; 640/1280 kept for legacy tool code) */
+  --breakpoint-xs: 24.375rem; /* 390 */
+  --breakpoint-sm: 40rem; /* 640 (legacy) */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024: desktop nav, grid 12 */
+  --breakpoint-xl: 80rem; /* 1280: depth gauge, sheet title rows */
+  --breakpoint-2xl: 90rem; /* 1440 (was 1536; unused in current source) */
+  --breakpoint-3xl: 120rem; /* 1920 */
+  --breakpoint-4xl: 160rem; /* 2560 */
+
+  /* Radii: machined, never pills (04 §5.3). Legacy names map to the same small values. */
+  --radius-xs: 2px; /* plates, panels, tables, chips, cells */
+  --radius-sm: 2px;
+  --radius-md: 4px; /* buttons, inputs, menus */
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+
+  /* Single shadow: overlays only (mega-menu, mobile sheet, toast) */
+  --shadow-overlay: 0 18px 40px -16px rgb(11 22 40 / 0.28);
+
+  /* Easing (04 §12.1) */
+  --ease-precise: cubic-bezier(0.22, 1, 0.36, 1); /* reveals, line draws, crossfade */
+  --ease-strata: cubic-bezier(0.65, 0, 0.35, 1); /* layer lift, accordion, menus */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1); /* hover/press micro-interactions */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* closing menus/sheets */
+}
+
+/* ---------------------------------------------------------------------------
+   3a. Functional animations restored after the reset in section 2.
+       Only what kept components need: Radix enter/exit and accordion height
+       (tw-animate-css keyframes), the busy spinner on buttons, and the OSINT
+       loading placeholder. The global reduced-motion rule below stops them all.
+   --------------------------------------------------------------------------- */
+@theme {
+  --animate-in: enter var(--tw-animation-duration, var(--tw-duration, 0.15s)) var(--tw-ease, ease)
+    var(--tw-animation-delay, 0s) var(--tw-animation-iteration-count, 1)
+    var(--tw-animation-direction, normal) var(--tw-animation-fill-mode, none);
+  --animate-out: exit var(--tw-animation-duration, var(--tw-duration, 0.15s)) var(--tw-ease, ease)
+    var(--tw-animation-delay, 0s) var(--tw-animation-iteration-count, 1)
+    var(--tw-animation-direction, normal) var(--tw-animation-fill-mode, none);
+  --animate-accordion-down: accordion-down var(--dur-menu) var(--ease-strata);
+  --animate-accordion-up: accordion-up var(--dur-menu) var(--ease-exit);
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3b. LEGACY BRIDGE (temporary). The pre-2.0 components still use the shadcn
+       colour names below. Each name maps to a 2.0 token, so the old pages render
+       in the new palette with no raw colours. No new code may use these names:
+       WS0-14 primitives and the WS1 rebuilds use the system tokens above, and
+       this block is deleted once nothing in src/ references it.
+   --------------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--bg-0);
+  --color-foreground: var(--fg-0);
+  --color-card: var(--bg-1);
+  --color-card-foreground: var(--fg-0);
+  --color-popover: var(--bg-2);
+  --color-popover-foreground: var(--fg-0);
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-ink);
+  --color-secondary: var(--bg-2);
+  --color-secondary-foreground: var(--fg-0);
+  --color-muted: var(--bg-2);
+  --color-muted-foreground: var(--fg-1);
+  --color-accent: var(--bg-2);
+  --color-accent-foreground: var(--fg-0);
+  --color-destructive: var(--danger);
+  --color-border: var(--line-1);
+  --color-input: var(--control-edge);
+  --color-ring: var(--focus);
+  /* OSINT console and self-assessment result states (WS1-C replaces these). */
+  --color-status-ok: var(--verified);
+  --color-status-warn: var(--sev-medium);
+  --color-status-bad: var(--danger);
+}
+
+/* ---------------------------------------------------------------------------
+   4. Base
+   --------------------------------------------------------------------------- */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  /* Default border colour for bare `border` utilities: a decorative hairline.
+     Controls set border-control-edge explicitly (04 §3.4). */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--line-1);
+  }
+  html {
+    background: var(--bg-0);
+    color: var(--fg-0);
+    /* Literal stack, not var(--font-sans): `@theme inline` does not emit --font-sans at runtime. */
+    font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--control-edge) var(--bg-0);
   }
   body {
-    @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(78, 144, 247, 0.06), transparent 40%),
-      radial-gradient(circle at 85% 0%, rgba(222, 62, 45, 0.05), transparent 35%);
-    background-attachment: fixed;
+    min-height: 100svh;
+    font-size: var(--text-body);
+    line-height: 1.6;
   }
-  .dark body {
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(78, 144, 247, 0.08), transparent 40%),
-      radial-gradient(circle at 85% 0%, rgba(222, 62, 45, 0.06), transparent 35%);
+  ::selection {
+    background: var(--selection);
+    color: var(--fg-0);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :where(table, .tnum, [data-tnum]) {
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    color: var(--brand);
+    /* Inline links are underlined (WCAG 1.4.1); nav, card and button links opt out with no-underline. */
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--brand) 60%, transparent);
+  }
+  a:hover {
+    color: var(--brand-hi);
+    text-decoration-color: currentColor;
+  }
+
+  /* Focus (04 §3.5) */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  /* Sticky-header offset for in-page anchors */
+  section[id] {
+    scroll-margin-top: calc(var(--header-h) + 16px);
   }
 }
 
-/* ===== Custom utility classes ===== */
-
-.cyber-grid {
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* ---------------------------------------------------------------------------
+   5. Utilities
+   --------------------------------------------------------------------------- */
+@utility focus-inset {
+  &:focus-visible {
+    outline-offset: -6px;
+  }
+}
+@utility mono-label {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+@utility tb-line {
+  /* trust boundary, horizontal: 1px copper dashed 6/4 */
+  height: 1px;
+  background-image: repeating-linear-gradient(90deg, var(--trace) 0 6px, transparent 6px 10px);
+}
+@utility tb-line-v {
+  width: 1px;
+  background-image: repeating-linear-gradient(180deg, var(--trace) 0 6px, transparent 6px 10px);
+}
+@utility wafer-grid {
+  /* hero + ecosystem backgrounds only */
+  background-image: radial-gradient(var(--line-0) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 75%);
+}
+@utility double-rule {
+  /* hero baseline + footer top only: 1px + 3px gap + 1px */
+  border-top: 1px solid var(--line-1);
+  background: linear-gradient(var(--line-1), var(--line-1)) 0 3px / 100% 1px no-repeat;
 }
 
-.cyber-glow {
-  box-shadow: 0 0 0 1px rgba(78, 144, 247, 0.25), 0 0 30px -8px rgba(78, 144, 247, 0.45);
-}
-
-.text-glow {
-  text-shadow: 0 0 24px rgba(78, 144, 247, 0.5);
-}
-
-/* Radial glow background effects */
-.glow-blue {
-  background: radial-gradient(circle at center, rgba(78, 144, 247, 0.15) 0%, transparent 60%);
-}
-
-.glow-cyan {
-  background: radial-gradient(circle at center, rgba(222, 62, 45, 0.12) 0%, transparent 60%);
-}
-
-/* Severity colors */
+/* Preserved severity classes (class names frozen; pricing.ts references them) */
 .sev-critical {
-  color: #ff5d5a;
+  color: var(--sev-critical);
 }
 .sev-high {
-  color: #ff721b;
+  color: var(--sev-high);
 }
 .sev-medium {
-  color: #e6ad00;
+  color: var(--sev-medium);
 }
 .sev-low {
-  color: #00b6be;
-}
-.sev-info {
-  color: #94a1a2;
+  color: var(--sev-low);
 }
 
-/* ===== Animations ===== */
-@keyframes scan-line {
-  0% {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(100%);
-  }
+/* ---------------------------------------------------------------------------
+   6. Reveal (04 §12.3). Hides nothing unless the hydrated controller sets data-motion="on"
+   --------------------------------------------------------------------------- */
+html[data-motion="on"] [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-reveal] {
+  transition:
+    opacity var(--dur-reveal) var(--ease-precise),
+    transform var(--dur-reveal) var(--ease-precise);
+  transition-delay: calc(min(var(--i, 0), 5) * var(--stagger));
 }
 
-@keyframes pulse-glow {
-  0%,
-  100% {
-    opacity: 0.5;
+/* ---------------------------------------------------------------------------
+   7. Reduced motion (global; fixes F-35)
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes blink-cursor {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
+  html[data-motion] [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
+html {
+  scroll-behavior: auto;
+} /* never smooth-scroll globally; in-page jumps use JS that honours RM */
 
-@keyframes float-up {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-pulse-glow {
-  animation: 2s ease-in-out infinite pulse-glow;
-}
-
-.animate-float-up {
-  animation: 0.5s ease-out both float-up;
-}
-
-.animate-scan-line {
-  animation: 1.8s ease-in-out scan-line;
-}
-
-.animate-blink-cursor {
-  animation: 1s step-end infinite blink-cursor;
-}
-
-/* ===== Scrollbar ===== */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #080e16;
-}
-.dark ::-webkit-scrollbar-track {
-  background: #080e16;
-}
-::-webkit-scrollbar-thumb {
-  background: #272e38;
-  border: 2px solid #080e16;
-  border-radius: 6px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 196, 138, 0.6);
-}
-
-/* Section anchor offset for sticky header */
-section[id] {
-  scroll-margin-top: 5rem;
+/* ---------------------------------------------------------------------------
+   8. Navy band surface: one quiet vignette, no dots, grids or glow.
+   --------------------------------------------------------------------------- */
+.navy-vignette {
+  background-image: radial-gradient(
+    ellipse 70% 60% at 85% 0%,
+    color-mix(in srgb, var(--brand) 12%, transparent),
+    transparent 70%
+  );
 }

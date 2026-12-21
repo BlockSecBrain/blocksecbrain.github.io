@@ -46,7 +46,7 @@ export function SecurityGlossary() {
         onValueChange={(v) => setCategory(v || "all")}
         className="flex flex-wrap justify-start gap-2"
       >
-        <ToggleGroupItem value="all" variant="outline" className="rounded-full">
+        <ToggleGroupItem value="all" variant="outline" className="rounded-[2px]">
           All
         </ToggleGroupItem>
         {GLOSSARY_CATEGORIES.map((cat) => (
@@ -54,7 +54,7 @@ export function SecurityGlossary() {
             key={cat}
             value={cat}
             variant="outline"
-            className="rounded-full"
+            className="rounded-[2px]"
           >
             {cat}
           </ToggleGroupItem>
@@ -75,8 +75,8 @@ export function SecurityGlossary() {
             )}
           >
             <div className="mb-1 flex items-start justify-between gap-2">
-              <h4 className="font-mono text-sm font-semibold">{t.term}</h4>
-              <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-[0.9375rem] font-semibold text-fg-0">{t.term}</h3>
+              <span className="shrink-0 rounded-[2px] bg-bg-2 px-2 py-0.5 text-xs font-medium text-fg-1">
                 {t.category}
               </span>
             </div>

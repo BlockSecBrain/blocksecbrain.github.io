@@ -1,3 +1,5 @@
+import { NEW_SERVICES } from "./services-new";
+
 export interface ServiceFocusArea {
   title: string;
   points: string[];
@@ -36,9 +38,28 @@ export interface ServiceData {
   standards: string[];
   faqs: { q: string; a: string }[];
   related: string[];
+  /** Menu group: core services or product security & compliance. */
+  group?: "services" | "product";
+  /**
+   * Page layout. application = scope-led (web, API, mobile, cloud, network);
+   * device = lab-led with the layered stack (IoT, OT, firmware, hardware);
+   * programme = phase-led (red team, CRA, IEC 62443, SDL, architecture).
+   */
+  layout?: "application" | "device" | "programme";
+  /** Short label for menus; defaults to title. */
+  navLabel?: string;
+  /** Business security challenges the service addresses (new pages only). */
+  challenges?: { title: string; desc: string }[];
+  /** Assessment scope rows (new pages only). */
+  scope?: { area: string; detail: string }[];
+  /** What the client provides before testing starts (new pages only). */
+  prerequisites?: string[];
+  /** Service-specific deliverables; the shared list is used when absent. */
+  deliverables?: string[];
 }
 
-export const SERVICES: ServiceData[] = [
+
+const CORE_SERVICES: ServiceData[] = [
   {
     slug: "ai-security",
     index: "S / 01",
@@ -144,7 +165,7 @@ export const SERVICES: ServiceData[] = [
   {
     slug: "web-application-security",
     index: "S / 02",
-    tag: "OWASP TOP 10 · BUSINESS LOGIC",
+    tag: "OWASP Top 10 · Business logic",
     title: "Web Application Security",
     shortDesc:
       "Enterprise web application penetration testing covering OWASP Top 10, API security, business logic abuse, and authentication flaws with manual exploitation and proof-of-concept evidence.",
@@ -237,12 +258,14 @@ export const SERVICES: ServiceData[] = [
         a: "Yes. Once your team has patched the reported findings, we re-test each remediated issue to confirm the fix holds. Retesting is a separate, discounted engagement rather than part of the original fee - the rate is agreed in writing during scoping, with no hidden charges. We don't impose a time limit on when you can request it, because patching timelines vary.",
       },
     ],
-    related: ["ai-security", "mobile-application-security", "cloud-security"],
+    related: ["api-security-assessment", "mobile-application-security", "cloud-security"],
+    group: "services",
+    layout: "application"
   },
   {
     slug: "mobile-application-security",
     index: "S / 03",
-    tag: "ANDROID · iOS · MASVS",
+    tag: "Android · iOS · MASVS",
     title: "Mobile Application Security",
     shortDesc:
       "Android and iOS application penetration testing covering OWASP MASVS, insecure storage, runtime tampering, API trust boundaries, and platform hardening.",
@@ -335,12 +358,14 @@ export const SERVICES: ServiceData[] = [
         a: "We test cross-platform frameworks regularly. The compiled binary still exposes native APIs and JavaScript/Dart bridge surfaces - both of which we test for insecure storage, runtime tampering, and code extraction.",
       },
     ],
-    related: ["ai-security", "web-application-security", "cloud-security"],
+    related: ["api-security-assessment", "web-application-security", "cloud-security"],
+    group: "services",
+    layout: "application"
   },
   {
     slug: "cloud-security",
     index: "S / 04",
-    tag: "AWS · AZURE · GCP · K8S",
+    tag: "AWS · Azure · GCP · Kubernetes",
     title: "Cloud Security",
     shortDesc:
       "Cloud security assessment across AWS, Azure, GCP, and Kubernetes covering IAM privilege paths, workload hardening, network exposure, and CIS benchmark alignment.",
@@ -433,12 +458,14 @@ export const SERVICES: ServiceData[] = [
         a: "Yes. Our findings map to CIS benchmarks and common CSPM controls, so you can feed them directly into your existing remediation workflows and evidence trail.",
       },
     ],
-    related: ["ai-security", "web-application-security", "mobile-application-security"],
+    related: ["security-architecture-review", "web-application-security", "firewall-infrastructure-security"],
+    group: "services",
+    layout: "application"
   },
   {
     slug: "firewall-infrastructure-security",
     index: "S / 05",
-    tag: "SEGMENTATION · AD · DETECTION",
+    tag: "Segmentation · Active Directory · Detection",
     title: "Firewall & Infrastructure Security",
     shortDesc:
       "Network perimeter and infrastructure penetration testing covering firewall rule review, segmentation validation, Active Directory attack paths, and detection coverage.",
@@ -531,22 +558,24 @@ export const SERVICES: ServiceData[] = [
         a: "Yes. Beyond finding gaps, we assess whether your SIEM, IDS/IPS, and logging pipelines would actually detect the attack techniques we use - and provide recommendations to close detection blind spots.",
       },
     ],
-    related: ["ai-security", "web-application-security", "mobile-application-security"],
+    related: ["red-team-assessment", "cloud-security", "ot-industrial-cybersecurity"],
+    group: "services",
+    layout: "application"
   },
   {
     slug: "iot-ot-security",
     index: "S / 06",
-    tag: "FIRMWARE · IEC 62443 · RED & CRA",
+    tag: "Firmware · IEC 62443 · CRA",
     title: "IoT / OT Security",
     shortDesc:
-      "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. RED & CRA product readiness.",
+      "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. CRA product readiness.",
     heroDesc:
-      "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. RED & CRA product readiness.",
+      "IoT and OT penetration testing covering firmware analysis, hardware interfaces, industrial protocols, and IEC 62443 alignment with operations-safe methodology. CRA product readiness.",
     metaDesc:
-      "IoT and OT testing across firmware, hardware interfaces and industrial protocols, with IEC 62443 alignment and RED/CRA product readiness.",
+      "IoT and OT testing across firmware, hardware interfaces and industrial protocols, with IEC 62443 alignment and CRA product readiness.",
     bullets: [
       "IEC 62443 compliance evidence",
-      "RED & CRA product readiness validation",
+      "CRA product readiness validation",
       "Operations-safe, non-disruptive testing",
     ],
     focusAreas: [
@@ -586,7 +615,7 @@ export const SERVICES: ServiceData[] = [
       {
         num: "05",
         title: "Risk & Compliance Advisory",
-        desc: "IEC 62443 / RED / CRA readiness evidence.",
+        desc: "IEC 62443 / CRA readiness evidence.",
       },
     ],
     coverage: [
@@ -612,7 +641,6 @@ export const SERVICES: ServiceData[] = [
       "OWASP IoT Top 10",
       "MITRE ATT&CK for ICS",
       "EU Cyber Resilience Act",
-      "RED Delegated Regulation 2022/30",
     ],
     faqs: [
       {
@@ -624,13 +652,27 @@ export const SERVICES: ServiceData[] = [
         a: "Yes. We extract and analyse firmware - boot chain, update mechanisms, hardcoded credentials, and binary protections - alongside the network and protocol layer for full-stack coverage.",
       },
       {
-        q: "Can this support RED / CRA product certification?",
-        a: "Yes. We map findings to RED and CRA requirements, identify gaps before a notified body assessment, and produce the evidence you need for product readiness - though we do not issue conformity certificates ourselves.",
+        q: "Can this support CRA product certification?",
+        a: "Yes. We map findings to CRA requirements, identify gaps before a notified body assessment, and produce the evidence you need for product readiness - though we do not issue conformity certificates ourselves.",
       },
     ],
-    related: ["ai-security", "web-application-security", "mobile-application-security"],
+    related: ["firmware-security-assessment", "hardware-security-assessment", "cyber-resilience-act-readiness"],
+    group: "services",
+    layout: "device"
   },
 ];
+
+export const SERVICES: ServiceData[] = [...CORE_SERVICES, ...NEW_SERVICES];
+
+/**
+ * Services shown on the site. AI Security Assessment is temporarily withdrawn
+ * (owner decision 2026-12-10); its record stays in SERVICES until the
+ * /ai-security page is replaced, and the original is kept in a local backup.
+ */
+export const WITHDRAWN_SERVICES: readonly string[] = ["ai-security"];
+export const ACTIVE_SERVICES: ServiceData[] = SERVICES.filter(
+  (s) => !WITHDRAWN_SERVICES.includes(s.slug),
+);
 
 export function getService(slug: string): ServiceData | undefined {
   return SERVICES.find((s) => s.slug === slug);

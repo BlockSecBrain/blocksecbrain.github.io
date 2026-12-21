@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Mail, Clock, Lock, Phone, Loader2, Send, CheckCircle2 } from "lucide-react";
+import { Mail, Clock, Lock, Loader2, Send, CheckCircle2 } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { submitContactForm } from "@/lib/contact";
 
@@ -23,7 +23,6 @@ const SERVICE_OPTIONS = [
   {
     group: "Security Services",
     items: [
-      "AI Security Assessment",
       "Web Application Security",
       "Mobile Application Security",
       "Cloud Security",
@@ -31,12 +30,24 @@ const SERVICE_OPTIONS = [
       "IoT/OT Security",
       "Firmware Security Assessment",
       "Hardware Security Testing",
+      "API Security Assessment",
+      "OT and Industrial Cybersecurity",
+      "Red Team Assessment",
       "Penetration Testing",
       "Custom Security Research",
     ],
   },
   {
-    group: "Testing Packages",
+    group: "Product Security & Compliance",
+    items: [
+      "EU Cyber Resilience Act Readiness",
+      "IEC 62443 Security Assessment",
+      "Secure Product Development",
+      "Security Architecture Review",
+    ],
+  },
+  {
+    group: "Testing packages",
     items: ["Standard Security Testing", "Hybrid Security Testing", "Offensive Security Testing"],
   },
 ];
@@ -76,21 +87,21 @@ export function ContactForm() {
     <div className="grid gap-10 lg:grid-cols-12">
       {/* Info column */}
       <div className="lg:col-span-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
-          Get In Touch
+        <p className="text-sm font-semibold text-brand">
+          Get in touch
         </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="mt-3 text-[clamp(1.75rem,1.35rem+1.5vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-fg-0">
           Ready to find your real attack surface?
         </h2>
-        <p className="mt-4 text-muted-foreground">
+        <p className="mt-4 text-lg text-fg-1">
           Tell us what you&apos;re building. We&apos;ll tell you how we&apos;d
           break it - and how to stop us.
         </p>
-        <div className="mt-8 space-y-4">
-          <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
-            <Mail className="mt-0.5 h-5 w-5 text-primary" />
+        <div className="mt-8 border-t border-line-1">
+          <div className="flex items-start gap-4 border-b border-line-1 py-4">
+            <Mail aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <div className="text-sm text-fg-2">
                 Email
               </div>
               <a
@@ -101,33 +112,22 @@ export function ContactForm() {
               </a>
             </div>
           </div>
-          <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
-            <Clock className="mt-0.5 h-5 w-5 text-primary" />
+          <div className="flex items-start gap-4 border-b border-line-1 py-4">
+            <Clock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <div className="text-sm text-fg-2">
                 Response Time
               </div>
               <div className="text-sm font-semibold">{SITE.responseTime}</div>
             </div>
           </div>
-          <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
-            <Lock className="mt-0.5 h-5 w-5 text-primary" />
+          <div className="flex items-start gap-4 border-b border-line-1 py-4">
+            <Lock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <div className="text-sm text-fg-2">
                 Confidentiality
               </div>
               <div className="text-sm font-semibold">NDA and strict OPSEC</div>
-            </div>
-          </div>
-          <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
-            <Phone className="mt-0.5 h-5 w-5 text-primary" />
-            <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                Prefer to talk?
-              </div>
-              <div className="text-sm font-semibold">
-                Book a 15-minute intro call - no pitch, just technical scoping.
-              </div>
             </div>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function ContactForm() {
 
       {/* Form column */}
       <div className="lg:col-span-7">
-        <div className="rounded-2xl border border-border/60 bg-card/40 p-6 sm:p-8">
+        <div className="border border-line-1 bg-bg-1 p-6 sm:p-8">
           {submitted ? (
             <div className="flex h-full min-h-[360px] flex-col items-center justify-center text-center">
               <CheckCircle2 className="h-12 w-12 text-primary" />
@@ -170,7 +170,7 @@ export function ContactForm() {
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="name"
-                    className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                    className="text-sm font-medium text-fg-0"
                   >
                     Name
                   </Label>
@@ -185,7 +185,7 @@ export function ContactForm() {
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="email"
-                    className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                    className="text-sm font-medium text-fg-0"
                   >
                     Work Email
                   </Label>
@@ -202,7 +202,7 @@ export function ContactForm() {
               <div className="space-y-1.5">
                 <Label
                   htmlFor="company"
-                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                  className="text-sm font-medium text-fg-0"
                 >
                   Company
                 </Label>
@@ -214,11 +214,11 @@ export function ContactForm() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                <Label id="service-label" htmlFor="service" className="text-sm font-medium text-fg-0">
                   Service Interest
                 </Label>
                 <Select value={service} onValueChange={setService}>
-                  <SelectTrigger>
+                  <SelectTrigger id="service" aria-labelledby="service-label service" className="w-full">
                     <SelectValue placeholder="Select a service…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -238,7 +238,7 @@ export function ContactForm() {
               <div className="space-y-1.5">
                 <Label
                   htmlFor="message"
-                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                  className="text-sm font-medium text-fg-0"
                 >
                   Tell us about your project
                 </Label>
@@ -259,7 +259,7 @@ export function ContactForm() {
                 type="submit"
                 size="lg"
                 disabled={submitting}
-                className="w-full cyber-glow"
+                className="w-full"
               >
                 {submitting ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

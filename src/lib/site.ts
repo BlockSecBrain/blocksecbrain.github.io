@@ -1,6 +1,6 @@
 export const SITE = {
   name: "BlockSecBrain",
-  tagline: "Independent Cybersecurity Specialists",
+  tagline: "Independent cybersecurity specialists",
   email: "sales@blocksecbrain.com",
   responseTime: "Within 24 hours",
   copyright: `© ${new Date().getFullYear()} BlockSecBrain. Independent security validation.`,
@@ -37,32 +37,89 @@ export const SOCIAL = {
   linkedin: "https://in.linkedin.com/company/blocksecbrain",
 } as const;
 
-export const NAV_LINKS = [
-  { label: "Services", href: "/#services", hasDropdown: true },
-  { label: "Engagement Models", href: "/#pricing" },
-  { label: "What to Expect", href: "/what-to-expect" },
-  { label: "Resources", href: "/resources" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/#contact" },
-] as const;
+export interface NavItem {
+  label: string;
+  href: string;
+  desc?: string;
+}
+export interface NavGroup {
+  label: string;
+  /** Landing link for the group (shown as "View all"). */
+  href?: string;
+  items: NavItem[];
+}
 
-export const FOOTER_SERVICES = [
-  { label: "AI Security Assessment", href: "/ai-security" },
-  { label: "Web Application Security", href: "/web-application-security" },
-  { label: "Mobile Application Security", href: "/mobile-application-security" },
-  { label: "Cloud Security", href: "/cloud-security" },
-  { label: "Firewall & Infrastructure Security", href: "/firewall-infrastructure-security" },
-  { label: "IoT / OT Security", href: "/iot-ot-security" },
-] as const;
+/**
+ * Primary navigation (11-enterprise plan §3). Labels follow the owner's brief;
+ * page titles themselves are unchanged. Case studies, research and articles are
+ * held back until real content exists (owner decision D4).
+ */
+export const PRIMARY_NAV: NavGroup[] = [
+  {
+    label: "Services",
+    href: "/#services",
+    items: [
+      { label: "Web Application Penetration Testing", href: "/web-application-security" },
+      { label: "API Security Assessment", href: "/api-security-assessment" },
+      { label: "Mobile Application Security", href: "/mobile-application-security" },
+      { label: "Cloud Security Assessment", href: "/cloud-security" },
+      { label: "Network and Infrastructure Security", href: "/firewall-infrastructure-security" },
+      { label: "IoT Security Assessment", href: "/iot-ot-security" },
+      { label: "OT and Industrial Cybersecurity", href: "/ot-industrial-cybersecurity" },
+      { label: "Firmware Security Assessment", href: "/firmware-security-assessment" },
+      { label: "Hardware Security Assessment", href: "/hardware-security-assessment" },
+      { label: "Red Team Assessment", href: "/red-team-assessment" },
+    ],
+  },
+  {
+    label: "Product Security",
+    items: [
+      { label: "EU Cyber Resilience Act Readiness", href: "/cyber-resilience-act-readiness" },
+      { label: "IEC 62443 Security Assessment", href: "/iec-62443-security-assessment" },
+      { label: "Secure Product Development", href: "/secure-product-development" },
+      { label: "Security Architecture Review", href: "/security-architecture-review" },
+    ],
+  },
+  {
+    label: "Industries",
+    href: "/industries",
+    items: [
+      { label: "SaaS and Technology", href: "/industries#saas-technology" },
+      { label: "Industrial Automation", href: "/industries#industrial-automation" },
+      { label: "IoT and Connected Products", href: "/industries#iot-connected-products" },
+      { label: "Enterprise Organizations", href: "/industries#enterprise" },
+      { label: "Automotive and Medical Devices", href: "/industries#automotive" },
+    ],
+  },
+  {
+    label: "Resources",
+    items: [
+      { label: "Security Tools", href: "/resources" },
+      { label: "OSINT Console", href: "/osint-console" },
+    ],
+  },
+  {
+    label: "Company",
+    items: [
+      { label: "About Us", href: "/about" },
+      { label: "Assessment Methodology", href: "/methodology" },
+      { label: "Engagement Models", href: "/engagement-models" },
+      { label: "What to Expect", href: "/what-to-expect" },
+      { label: "Business Verification", href: "/business-verification" },
+      { label: "Contact Us", href: "/contact" },
+    ],
+  },
+];
+
+export const FOOTER_SERVICES = PRIMARY_NAV[0].items;
+export const FOOTER_PRODUCT = PRIMARY_NAV[1].items;
 
 export const FOOTER_COMPANY = [
-  { label: "About", href: "/about" },
-  { label: "What to Expect", href: "/what-to-expect" },
-  { label: "Engagement Models", href: "/#pricing" },
-  { label: "Resources", href: "/resources" },
-  { label: "OSINT Console", href: "/osint-console" },
-  { label: "Contact", href: "/#contact" },
+  ...PRIMARY_NAV[4].items,
+  { label: "Industries", href: "/industries" },
 ] as const;
+
+export const FOOTER_RESOURCES = PRIMARY_NAV[3].items;
 
 export const FOOTER_LEGAL = [
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -116,14 +173,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ],
   },
   {
-    category: "AI / LLM",
-    tools: [
-      { name: "Garak", desc: "LLM vulnerability probing" },
-      { name: "Promptfoo", desc: "LLM red-team & eval automation" },
-      { name: "PyRIT", desc: "Python Risk Identification Toolkit for generative AI" },
-    ],
-  },
-  {
     category: "General",
     tools: [
       { name: "Metasploit Pro", desc: "Exploitation & validation framework" },
@@ -153,7 +202,7 @@ export const INDUSTRIES: IndustryCard[] = [
   },
   {
     title: "IoT Manufacturers",
-    desc: "RED & CRA product readiness, connected devices, gateways",
+    desc: "CRA product readiness, connected devices, gateways",
     icon: "cpu",
   },
   {
@@ -236,6 +285,6 @@ export const CAPABILITIES: CapabilityCard[] = [
   },
   {
     title: "Regulatory evidence mapping",
-    desc: "CRA, RED, IEC 62443, ISO 27001",
+    desc: "CRA, IEC 62443, ISO 27001",
   },
 ];

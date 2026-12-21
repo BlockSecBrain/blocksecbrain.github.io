@@ -136,16 +136,10 @@ export const GLOSSARY: GlossaryTerm[] = [
       "Injecting malicious content into a retrieval-augmented generation knowledge base to influence LLM outputs.",
   },
   {
-    term: "RED",
-    category: "Compliance",
-    definition:
-      "Radio Equipment Directive - EU regulation requiring security features, SBOM, and vulnerability disclosure for wireless/connected devices.",
-  },
-  {
     term: "SBOM",
     category: "General",
     definition:
-      "Software Bill of Materials - a formal record of components and dependencies in a software product, required by RED/CRA and US Executive Order 14028.",
+      "Software Bill of Materials - a formal record of components and dependencies in a software product, required by CRA and US Executive Order 14028.",
   },
   {
     term: "Secure Boot",

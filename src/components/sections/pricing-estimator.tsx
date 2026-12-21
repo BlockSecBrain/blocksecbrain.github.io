@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
@@ -112,11 +113,11 @@ export function PricingEstimator() {
             </>
           )}
         </p>
-        <Button asChild className="mt-4 w-full cyber-glow">
-          <a href="/#contact">
+        <Button asChild className="mt-4 w-full">
+          <Link href="/contact">
             Get a precise quote
             <ArrowRight className="size-4" />
-          </a>
+          </Link>
         </Button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/sections/contact-form";
 import Link from "next/link";
-import { ChevronRight, ArrowRight, ShieldAlert, FileText, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -8,7 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ContactForm } from "@/components/sections/contact-form";
+import { EnquirySection, H3_CLASS, PageHero, Section, SectionHead } from "@/components/primitives/section";
 
 export const metadata: Metadata = {
   title: "What to Expect",
@@ -16,6 +16,21 @@ export const metadata: Metadata = {
     "How a BlockSecBrain engagement runs: first call, scoping, rules of engagement, testing, escalation, reporting and retest - before you commit.",
   alternates: { canonical: "/what-to-expect" },
 };
+
+const COMMITMENTS = [
+  {
+    title: "Critical findings are escalated early",
+    desc: "Anything putting you at immediate risk goes to your escalation contact the same working day, on the path agreed in the rules of engagement - not held back for the report.",
+  },
+  {
+    title: "Reported findings are reproduced",
+    desc: "A finding reaches your report only once we have reproduced it and captured evidence. Anything we cannot reproduce is discarded rather than padded into the report.",
+  },
+  {
+    title: "One accountable team",
+    desc: "The people who scope your assessment perform it, write it up, and support your remediation. You are not handed to a different team after signature.",
+  },
+];
 
 const STAGES = [
   {
@@ -106,160 +121,84 @@ const FAQ = [
 export default function WhatToExpectPage() {
   return (
     <>
-      {/* Breadcrumb */}
-      <div className="border-b border-border/60 bg-card/30">
-        <div className="container mx-auto max-w-7xl px-4 py-3">
-          <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-primary">
-              Home
-            </Link>
-            <ChevronRight className="size-3.5" />
-            <span className="text-foreground">What to Expect</span>
-          </nav>
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="cyber-grid absolute inset-0 opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
-        <div className="container relative mx-auto max-w-4xl px-4 py-14 md:py-20">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-            Engagement Process
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
-            What to expect from an engagement
-          </h1>
-          <p className="mt-6 text-base text-muted-foreground md:text-lg">
+      <PageHero
+        trail={[{ label: "What to Expect", href: "/what-to-expect" }]}
+        eyebrow="Engagement process"
+        title="What to expect from an engagement"
+        lead={
+          <p>
             If you have not commissioned a security assessment before, the
             process can be opaque. This is how ours runs, end to end - what
             happens at each stage, and what we need from you.
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      {/* Stages */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-4xl px-4">
-          <ol className="space-y-4">
+      <Section className="!border-t-0" labelledBy="stages-h">
+        <h2 id="stages-h" className="sr-only">Engagement stages</h2>
+        <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr] lg:gap-16">
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <p className="border-l-2 border-brand bg-bg-1 p-6 text-[0.9375rem] leading-relaxed text-fg-1">
+              Stages 1 to 4 happen before you are committed to anything. Scope,
+              cost, and constraints are all agreed in writing before testing
+              begins.
+            </p>
+          </aside>
+          <ol className="border-t-2 border-fg-0">
             {STAGES.map((s) => (
-              <li
-                key={s.num}
-                className="grid gap-4 rounded-xl border border-border/60 bg-card/50 p-5 sm:grid-cols-[56px_1fr]"
-              >
-                <span className="font-mono text-2xl font-bold text-primary/40">
-                  {s.num}
-                </span>
+              <li key={s.num} className="grid gap-3 border-b border-line-1 py-7 sm:grid-cols-[64px_1fr]">
+                <span className="font-mono text-brand">{s.num}</span>
                 <div>
-                  <h2 className="text-base font-semibold">{s.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {s.desc}
-                  </p>
-                  <p className="mt-2.5 text-xs text-muted-foreground/80">
-                    <span className="font-medium text-foreground/70">
-                      What we need from you:
-                    </span>{" "}
-                    {s.yours}
+                  <h3 className={H3_CLASS}>{s.title}</h3>
+                  <p className="mt-2 leading-relaxed text-fg-1">{s.desc}</p>
+                  <p className="mt-3 text-sm text-fg-2">
+                    <span className="font-semibold text-fg-0">What we need from you:</span> {s.yours}
                   </p>
                 </div>
               </li>
             ))}
           </ol>
-
-          <p className="mt-6 text-sm text-muted-foreground">
-            Stages 1 to 4 happen before you are committed to anything. Scope,
-            cost, and constraints are all agreed in writing before testing
-            begins.
-          </p>
         </div>
-      </section>
+      </Section>
 
-      {/* Commitments */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-              Throughout
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
-              What holds across every engagement
-            </h2>
+      <Section tone="tint" labelledBy="throughout-h">
+        <SectionHead id="throughout-h" label="Throughout" title="What holds across every engagement" />
+        <ul className="grid gap-px border border-line-1 bg-line-1 md:grid-cols-3">
+          {COMMITMENTS.map((c) => (
+            <li key={c.title} className="bg-bg-0 p-7">
+              <h3 className={H3_CLASS}>{c.title}</h3>
+              <p className="mt-2 leading-relaxed text-fg-1">{c.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section labelledBy="faq-h">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHead id="faq-h" label="Questions" title="Before you commit" />
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {[
-              {
-                icon: ShieldAlert,
-                title: "Critical findings are escalated early",
-                desc: "Anything putting you at immediate risk goes to your escalation contact the same working day, on the path agreed in the rules of engagement - not held back for the report.",
-              },
-              {
-                icon: FileText,
-                title: "Reported findings are reproduced",
-                desc: "A finding reaches your report only once we have reproduced it and captured evidence. Anything we cannot reproduce is discarded rather than padded into the report.",
-              },
-              {
-                icon: Lock,
-                title: "One accountable team",
-                desc: "The people who scope your assessment perform it, write it up, and support your remediation. You are not handed to a different team after signature.",
-              },
-            ].map((c) => (
-              <div
-                key={c.title}
-                className="rounded-xl border border-border/60 bg-card/50 p-5"
-              >
-                <c.icon className="mb-3 size-5 text-primary" />
-                <h3 className="text-sm font-semibold">{c.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  {c.desc}
-                </p>
-              </div>
-            ))}
+          <div className="lg:col-span-8">
+            <Accordion type="single" collapsible className="border-t border-line-1">
+              {FAQ.map((item, i) => (
+                <AccordionItem key={i} value={`item-${i}`} className="border-b border-line-1">
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-fg-0">{item.q}</AccordionTrigger>
+                  <AccordionContent className="pb-5 text-fg-1">{item.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href="/contact">Start with a scoping call</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/engagement-models">View engagement models</Link>
+              </Button>
+            </div>
           </div>
         </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            Questions
-          </p>
-          <h2 className="mb-8 text-2xl font-bold tracking-tight">
-            Before you commit
-          </h2>
-          <Accordion type="single" collapsible>
-            {FAQ.map((item, i) => (
-              <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="cyber-glow">
-              <Link href="/#contact">
-                Start with a scoping call
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/#pricing">View engagement models</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="relative scroll-mt-20 py-20">
-        <div className="pointer-events-none absolute inset-0 cyber-grid opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ContactForm />
-        </div>
-      </section>
+      </Section>
+      <EnquirySection form={<ContactForm />} />
     </>
   );
 }

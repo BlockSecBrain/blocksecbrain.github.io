@@ -69,40 +69,29 @@ const ASSURANCES = [
 
 export function ValidationFlow() {
   return (
-    <div className="space-y-10">
+    <div className="space-y-16">
       {/* Process flow */}
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {FLOW_STEPS.map((step, i) => (
-          <li
-            key={step.title}
-            className="relative rounded-xl border border-border/60 bg-card/50 p-4 transition-colors hover:border-primary/50"
-          >
-            <div className="mb-2 flex items-center gap-2">
-              <step.icon className="size-4 shrink-0 text-primary" />
-              <span className="font-mono text-[10px] text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
+          <li key={step.title} className="relative border-t border-line-1 pt-5">
+            <span aria-hidden="true" className="absolute -top-px left-0 h-px w-8 bg-brand" />
+            <div className="flex items-center gap-2">
+              <step.icon aria-hidden="true" className="size-4 shrink-0 text-brand" />
+              <span className="font-mono text-xs text-fg-2">{String(i + 1).padStart(2, "0")}</span>
             </div>
-            <h3 className="text-sm font-semibold">{step.title}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              {step.desc}
-            </p>
+            <h3 className="mt-4 font-semibold text-fg-0">{step.title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-fg-2">{step.desc}</p>
           </li>
         ))}
       </ol>
 
       {/* Validation assurances */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-px border border-line-1 bg-line-1 md:grid-cols-3">
         {ASSURANCES.map((item) => (
-          <div
-            key={item.title}
-            className="rounded-xl border border-primary/25 bg-primary/5 p-5"
-          >
-            <item.icon className="mb-3 size-5 text-primary" />
-            <h3 className="text-sm font-semibold">{item.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              {item.desc}
-            </p>
+          <div key={item.title} className="bg-bg-1 p-7">
+            <item.icon aria-hidden="true" className="size-5 text-brand" />
+            <h3 className="mt-5 text-lg font-semibold text-fg-0">{item.title}</h3>
+            <p className="mt-2 leading-relaxed text-fg-1">{item.desc}</p>
           </div>
         ))}
       </div>
