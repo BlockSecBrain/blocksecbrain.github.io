@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BUSINESS, SOCIAL } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -27,16 +29,14 @@ export const metadata: Metadata = {
     template: "%s | BlockSecBrain",
   },
   description:
-    "Independent firmware, IoT/OT, cloud, web, mobile and AI security assessments. Findings are reproduced and evidenced before they are reported.",
+    "Independent firmware, IoT/OT, cloud, web and mobile security assessments. Findings are reproduced and evidenced before they are reported.",
   keywords: [
     "penetration testing",
     "firmware security",
     "IoT security",
     "OT security",
     "cloud security",
-    "AI security",
-    "LLM red teaming",
-    "RED & CRA compliance",
+    "CRA compliance",
     "IEC 62443",
     "security assessment",
   ],
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "BlockSecBrain - Independent Cybersecurity Services",
     description:
-      "Independent firmware, IoT/OT, cloud, web, mobile and AI security assessments. Findings are reproduced and evidenced before they are reported.",
+      "Independent firmware, IoT/OT, cloud, web and mobile security assessments. Findings are reproduced and evidenced before they are reported.",
     siteName: "BlockSecBrain",
     type: "website",
     url: "https://blocksecbrain.com",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
         url: "/og-hero.png",
         width: 1200,
         height: 630,
-        alt: "BlockSecBrain - independent security validation for firmware, IoT/OT, cloud, web, mobile and AI.",
+        alt: "BlockSecBrain - independent security validation for firmware, IoT/OT, cloud, web and mobile.",
       },
     ],
   },
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BlockSecBrain - Independent Cybersecurity Services",
     description:
-      "Firmware, hardware, IoT/OT, cloud, and AI security assessments. Findings are reproduced and evidenced before they are reported.",
+      "Firmware, hardware, IoT/OT, and cloud security assessments. Findings are reproduced and evidenced before they are reported.",
     images: ["/og-hero.png"],
   },
   robots: {
@@ -138,7 +138,7 @@ const ORGANIZATION_SCHEMA = {
   url: "https://blocksecbrain.com",
   logo: "https://blocksecbrain.com/logo-white.svg",
   description:
-    "Independent cybersecurity services. Firmware, hardware, IoT/OT, cloud, web, mobile, and AI security assessments.",
+    "Independent cybersecurity services. Firmware, hardware, IoT/OT, cloud, web, and mobile security assessments.",
   email: BUSINESS.officialEmail,
   foundingDate: "2018-05-14",
   address: {
@@ -165,7 +165,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${hanken.variable} ${geistMono.variable}`}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
         <script
@@ -176,29 +176,22 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className="antialiased bg-background text-foreground"
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <div className="relative flex min-h-screen flex-col">
-            <a
-              href="#main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-            >
-              Skip to main content
-            </a>
-            <SiteHeader />
-            <main id="main" tabIndex={-1} className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
-          <Toaster />
-        </ThemeProvider>
+        <div className="relative flex min-h-screen flex-col">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+          >
+            Skip to main content
+          </a>
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
+        <Toaster />
       </body>
     </html>
   );

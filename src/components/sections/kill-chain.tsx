@@ -163,12 +163,12 @@ export function KillChain() {
 
               <li className="flex shrink-0 items-center gap-3 lg:w-[8.5rem] lg:flex-col lg:items-center lg:gap-2 lg:text-center">
                 <span
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-500 ${
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-[6px] border transition-colors duration-300 ${
                     isActive
-                      ? "border-primary/60 bg-primary/15 text-primary cyber-glow scale-110"
+                      ? "border-brand bg-brand-wash text-brand"
                       : reached
                         ? "border-primary/40 bg-primary/10 text-primary"
-                        : "border-border/60 bg-card/50 text-muted-foreground"
+                        : "border-line-1 bg-bg-1 text-fg-2"
                   }`}
                 >
                   <Icon className="size-5" />
@@ -182,7 +182,7 @@ export function KillChain() {
                   >
                     {stage.tactic}
                   </span>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <span className="block font-mono text-xs text-muted-foreground">
                     {stage.tacticId}
                   </span>
                 </span>
@@ -193,7 +193,7 @@ export function KillChain() {
       </ol>
 
       {/* Caption. Fixed min-height so the advancing walk never shifts layout. */}
-      <div className="mt-8 flex min-h-[5.5rem] items-center justify-center rounded-xl border border-border/60 bg-card/40 px-5 py-4">
+      <div className="mt-8 flex min-h-[5.5rem] items-center justify-center rounded-[6px] border border-line-1 bg-bg-1 px-5 py-4">
         {activeStage ? (
           <p className="text-center text-sm text-muted-foreground">
             <span className="font-mono text-xs text-primary">

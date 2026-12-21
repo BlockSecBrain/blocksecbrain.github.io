@@ -1,16 +1,6 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowLeft,
-  ChevronRight,
-  Check,
-  FileText,
-  Target,
-  Workflow,
-  Boxes,
-  ShieldCheck,
-  Crosshair,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -18,350 +8,428 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Container, EnquirySection, H2_CLASS, H3_CLASS, PageHero } from "@/components/primitives/section";
 import { ContactForm } from "@/components/sections/contact-form";
-import { getService, SERVICES } from "@/lib/services";
+import { getService, type ServiceData } from "@/lib/services";
+import { DELIVERABLES } from "@/lib/engagement";
 
-const DELIVERABLES = [
-  "Technical Findings Report",
-  "Executive Summary",
-  "Remediation Tracker",
-  "Attack Path Narrative",
-  "Debrief Session",
-  "Risk Rating Model",
+const BASE_URL = "https://blocksecbrain.com";
+
+
+/** Device layers for the layered-stack diagram (device layout). */
+const LAYERS = [
+  { key: "cloud", label: "Cloud & backend services" },
+  { key: "app", label: "Mobile & companion apps" },
+  { key: "network", label: "Network & industrial protocols" },
+  { key: "firmware", label: "Firmware, OS & boot chain" },
+  { key: "hardware", label: "Hardware, buses & debug interfaces" },
 ];
+const ACTIVE_LAYERS: Record<string, string[]> = {
+  "iot-ot-security": ["cloud", "app", "network", "firmware", "hardware"],
+  "ot-industrial-cybersecurity": ["network", "firmware"],
+  "firmware-security-assessment": ["firmware"],
+  "hardware-security-assessment": ["hardware", "firmware"],
+};
+
+type Block = { id: string; title: string; node: ReactNode };
+
+function SectionBlock({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="border-t border-line-1 py-14 first:border-t-0 first:pt-0 md:py-16">
+      <h2 id={`${id}-h`} className={`${H2_CLASS} !text-[clamp(1.5rem,1.25rem+1vw,2rem)]`}>
+        {title}
+      </h2>
+      <div className="mt-8">{children}</div>
+    </section>
+  );
+}
+
+function LayerStack({ slug }: { slug: string }) {
+  const active = ACTIVE_LAYERS[slug] ?? [];
+  return (
+    <figure className="border border-line-1 bg-bg-1 p-5" aria-label="Layers of a connected product covered by this assessment">
+      <figcaption className="mb-4 text-sm font-semibold text-fg-1">Layers covered by this assessment</figcaption>
+      <ol className="space-y-1.5">
+        {LAYERS.map((l, i) => {
+          const on = active.includes(l.key);
+          return (
+            <li
+              key={l.key}
+              style={{ marginInline: `${i * 10}px` }}
+              className={`flex items-center justify-between border px-4 py-3 text-sm ${
+                on ? "border-brand bg-brand-wash font-semibold text-fg-0" : "border-line-1 text-fg-2"
+              }`}
+            >
+              {l.label}
+              {on ? <Check aria-label="in scope" className="size-4 text-brand" /> : <span className="sr-only">not in scope</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </figure>
+  );
+}
+
+function HeroAside({ service }: { service: ServiceData }) {
+  const layout = service.layout ?? "application";
+  if (layout === "device") return <LayerStack slug={service.slug} />;
+  if (layout === "programme") {
+    return (
+      <div className="border border-line-1 bg-bg-1 p-6">
+        <p className="text-sm font-semibold text-fg-1">Engagement phases</p>
+        <ol className="mt-4 space-y-0">
+          {service.methodology.map((m) => (
+            <li key={m.num} className="flex gap-4 border-t border-line-1 py-3 first:border-t-0">
+              <span className="font-mono text-sm text-brand">{m.num}</span>
+              <span className="text-sm font-medium text-fg-0">{m.title}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+  return (
+    <div className="border border-line-1 bg-bg-1 p-6">
+      <p className="text-sm font-semibold text-fg-1">At a glance</p>
+      <ul className="mt-4 space-y-3">
+        {service.bullets.map((b) => (
+          <li key={b} className="flex items-start gap-3 text-[0.9375rem] text-fg-0">
+            <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand" />
+            {b}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function ServicePage({ slug }: { slug: string }) {
   const service = getService(slug);
   if (!service) return null;
+  const layout = service.layout ?? "application";
+  const isProduct = service.group === "product";
 
   const related = service.related
     .map((r) => getService(r))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    .filter((s): s is ServiceData => Boolean(s));
+  const deliverables = service.deliverables ?? DELIVERABLES;
+
+  // ---- blocks -------------------------------------------------------------
+  const challenges: Block | null = service.challenges
+    ? {
+        id: "challenges",
+        title: "Business security challenges",
+        node: (
+          <div className="grid gap-px border border-line-1 bg-line-1 md:grid-cols-3">
+            {service.challenges.map((c) => (
+              <div key={c.title} className="bg-bg-0 p-6">
+                <h3 className={H3_CLASS}>{c.title}</h3>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-fg-1">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        ),
+      }
+    : null;
+
+  const objectives: Block = {
+    id: "objectives",
+    title: "What we try to prove",
+    node: (
+      <div>
+        <p className="max-w-2xl text-fg-1">
+          Testing is driven by attacker objectives, not a checklist. These
+          are the questions we set out to answer.
+        </p>
+        <p className="mt-6 font-semibold text-fg-0">Within the agreed scope, can an attacker:</p>
+        <ul className="mt-3 border-t border-line-1">
+          {service.provePoints.map((p) => (
+            <li key={p} className="flex gap-4 border-b border-line-1 py-4 text-fg-0">
+              <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand" />
+              {p}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-fg-2">
+          Which of these apply is set during scoping. We test the
+          scenarios agreed for your environment and report what the
+          testing established - not every scenario that could
+          theoretically exist.
+        </p>
+      </div>
+    ),
+  };
+
+  const scope: Block | null = service.scope
+    ? {
+        id: "scope",
+        title: "Assessment scope",
+        node: (
+          <table className="w-full border-collapse text-left text-[0.9375rem]">
+            <caption className="sr-only">Assessment scope for {service.title}</caption>
+            <thead>
+              <tr className="border-b-2 border-fg-0">
+                <th scope="col" className="w-1/3 py-3 pr-6 text-sm font-semibold text-fg-0">Area</th>
+                <th scope="col" className="py-3 text-sm font-semibold text-fg-0">What is assessed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {service.scope.map((r) => (
+                <tr key={r.area} className="border-b border-line-1 align-top">
+                  <th scope="row" className="py-4 pr-6 font-semibold text-fg-0">{r.area}</th>
+                  <td className="py-4 text-fg-1">{r.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ),
+      }
+    : null;
+
+  const capabilities: Block = {
+    id: "capabilities",
+    title: "Focus areas",
+    node: (
+      <div className="space-y-10">
+        <ul className="grid gap-x-10 sm:grid-cols-2">
+          {service.focusAreas.map((a) => (
+            <li key={a} className="flex items-start gap-3 border-b border-line-1 py-4 font-medium text-fg-0">
+              <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand" />
+              {a}
+            </li>
+          ))}
+        </ul>
+        <div>
+          <h3 className={H3_CLASS}>Technologies we test</h3>
+          <dl className="mt-4 grid gap-6 sm:grid-cols-2">
+            {service.coverage.map((g) => (
+              <div key={g.category}>
+                <dt className="text-sm font-semibold text-fg-1">{g.category}</dt>
+                <dd className="mt-1.5 text-[0.9375rem] text-fg-0">{g.items.join(" · ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    ),
+  };
+
+  const methodology: Block = {
+    id: "methodology",
+    title: "Our process",
+    node: (
+      <ol className={layout === "programme" ? "relative ml-3 border-l border-line-1" : "border-t-2 border-fg-0"}>
+        {service.methodology.map((m) =>
+          layout === "programme" ? (
+            <li key={m.num} className="relative pb-8 pl-8 last:pb-0">
+              <span aria-hidden="true" className="absolute -left-[5px] top-1.5 size-2.5 bg-brand" />
+              <p className="font-mono text-sm text-brand">Phase {m.num}</p>
+              <h3 className={`${H3_CLASS} mt-1`}>{m.title}</h3>
+              <p className="mt-1.5 text-fg-1">{m.desc}</p>
+            </li>
+          ) : (
+            <li key={m.num} className="grid gap-1 border-b border-line-1 py-5 sm:grid-cols-[56px_minmax(0,16rem)_1fr] sm:gap-6">
+              <span className="font-mono text-sm text-brand">{m.num}</span>
+              <h3 className="font-semibold text-fg-0">{m.title}</h3>
+              <p className="text-fg-1">{m.desc}</p>
+            </li>
+          ),
+        )}
+      </ol>
+    ),
+  };
+
+  const standards: Block = {
+    id: "standards",
+    title: "Compliance mapping",
+    node: (
+      <div>
+        <ul className="grid gap-x-10 sm:grid-cols-2">
+          {service.standards.map((s) => (
+            <li key={s} className="border-b border-line-1 py-3 font-medium text-fg-0">{s}</li>
+          ))}
+        </ul>
+        <p className="mt-5 max-w-2xl text-sm text-fg-2">
+          Findings are mapped to these frameworks to support your compliance work. Alignment with a
+          standard is not a certification: BlockSecBrain does not issue certificates or conformity
+          assessments.
+        </p>
+      </div>
+    ),
+  };
+
+  const prerequisites: Block | null = service.prerequisites
+    ? {
+        id: "prerequisites",
+        title: "Assessment prerequisites",
+        node: (
+          <ul className="grid gap-x-10 sm:grid-cols-2">
+            {service.prerequisites.map((p) => (
+              <li key={p} className="flex items-start gap-3 border-b border-line-1 py-4 text-fg-0">
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-fg-2" />
+                {p}
+              </li>
+            ))}
+          </ul>
+        ),
+      }
+    : null;
+
+  const deliverablesBlock: Block = {
+    id: "deliverables",
+    title: "What you receive",
+    node: (
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+        <ul className="grid gap-x-8 sm:grid-cols-2">
+          {deliverables.map((d) => (
+            <li key={d} className="flex items-center gap-3 border-b border-line-1 py-4 font-medium text-fg-0">
+              <Check aria-hidden="true" className="size-4 shrink-0 text-brand" />
+              {d}
+            </li>
+          ))}
+        </ul>
+        <div id="retesting" className="border-l-2 border-brand bg-bg-1 p-6">
+          <h3 className={H3_CLASS}>Remediation and retesting</h3>
+          <p className="mt-3 text-[0.9375rem] leading-relaxed text-fg-1">
+            Once you have patched, retesting and a retest report are
+            available as a separate, discounted engagement - the rate is
+            agreed in writing during scoping.
+          </p>
+        </div>
+      </div>
+    ),
+  };
+
+  const faq: Block = {
+    id: "faq",
+    title: "Frequently asked",
+    node: (
+      <Accordion type="single" collapsible className="border-t border-line-1">
+        {service.faqs.map((f, i) => (
+          <AccordionItem key={i} value={`item-${i}`} className="border-b border-line-1">
+            <AccordionTrigger className="py-5 text-left text-base font-semibold text-fg-0">{f.q}</AccordionTrigger>
+            <AccordionContent className="pb-5 text-[0.9375rem] leading-relaxed text-fg-1">{f.a}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    ),
+  };
+
+  const order: (Block | null)[] =
+    layout === "device"
+      ? [challenges, capabilities, scope, prerequisites, objectives, methodology, standards, deliverablesBlock, faq]
+      : layout === "programme"
+        ? [challenges, methodology, scope, objectives, deliverablesBlock, prerequisites, standards, faq]
+        : [challenges, scope, objectives, capabilities, methodology, standards, prerequisites, deliverablesBlock, faq];
+  const blocks = order.filter((b): b is Block => Boolean(b));
+
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.title,
+    serviceType: service.title,
+    description: service.metaDesc,
+    url: `${BASE_URL}/${service.slug}`,
+    provider: { "@type": "Organization", name: "BlockSecBrain", url: BASE_URL },
+  };
 
   return (
     <>
-      {/* Breadcrumb */}
-      <div className="border-b border-border/60 bg-card/30">
-        <div className="container mx-auto max-w-7xl px-4 py-3">
-          <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-primary">
-              Home
-            </Link>
-            <ChevronRight className="size-3.5" />
-            <Link href="/#services" className="hover:text-primary">
-              Services
-            </Link>
-            <ChevronRight className="size-3.5" />
-            <span className="text-foreground">{service.title}</span>
-          </nav>
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="cyber-grid absolute inset-0 opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
-        <div className="container relative mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <div className="max-w-3xl">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="font-mono text-sm font-bold text-primary">
-                {service.index}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {service.tag}
-              </span>
-            </div>
-            <h1 className="text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
-              {service.title}
-            </h1>
-            <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              {service.heroDesc}
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="cyber-glow">
-                <Link href="/#contact">
-                  Request Assessment
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/#pricing">View Engagement Models</Link>
-              </Button>
-            </div>
-            <ul className="mt-8 grid gap-2 sm:grid-cols-3">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }} />
+      <PageHero
+        trail={[
+          isProduct
+            ? { label: "Product Security", href: "/#product-security" }
+            : { label: "Services", href: "/#services" },
+          { label: service.title, href: `/${service.slug}` },
+        ]}
+        eyebrow={isProduct ? "Product security & compliance" : "Security assessment"}
+        title={service.title}
+        lead={<p>{service.heroDesc}</p>}
+        actions={
+          <>
+            <Button asChild size="lg">
+              <Link href="/contact">Request Assessment</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/engagement-models">View Engagement Models</Link>
+            </Button>
+          </>
+        }
+        aside={<HeroAside service={service} />}
+      >
+        <div className="mt-10 border-t border-line-1 pt-6">
+          <p className="text-sm text-fg-2">
+            <span className="sr-only">Focus: </span>
+            {service.tag}
+          </p>
+          {layout !== "application" ? (
+            <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-8">
               {service.bullets.map((b) => (
-                <li
-                  key={b}
-                  className="flex items-start gap-2 text-sm text-muted-foreground"
-                >
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                <li key={b} className="flex items-start gap-2 text-sm text-fg-1">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-hi" />
                   {b}
                 </li>
               ))}
             </ul>
-          </div>
+          ) : null}
         </div>
-      </section>
+      </PageHero>
 
-      {/* What We Test */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <Target className="size-4" />
-                What We Test
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">Focus Areas</h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {service.focusAreas.map((area) => (
-                <div
-                  key={area}
-                  className="rounded-xl border border-border/60 bg-card/50 p-4"
-                >
-                  <p className="text-sm font-medium">{area}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* What We Try To Prove */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <Crosshair className="size-4" />
-                Objectives
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">
-                What We Try to Prove
-              </h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Testing is driven by attacker objectives, not a checklist. These
-                are the questions we set out to answer.
-              </p>
-            </div>
-            <div>
-              <p className="mb-4 text-sm font-medium">
-                Within the agreed scope, can an attacker:
-              </p>
-              <ul className="space-y-2.5">
-                {service.provePoints.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-3 rounded-lg border border-border/60 bg-card/50 p-4 text-sm"
-                  >
-                    <Crosshair className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>{point}</span>
+      <Container className="py-16 md:py-20">
+        <div className="grid gap-12 lg:grid-cols-[220px_1fr] lg:gap-16">
+          <nav aria-label="On this page" className="hidden lg:block">
+            <div className="sticky top-28">
+              <p className="text-sm font-semibold text-fg-0">On this page</p>
+              <ul className="mt-3 border-l border-line-1">
+                {blocks.map((b) => (
+                  <li key={b.id}>
+                    <a href={`#${b.id}`} className="block py-1.5 pl-4 text-sm text-fg-1 no-underline hover:text-brand">
+                      {b.title}
+                    </a>
                   </li>
                 ))}
+                <li>
+                  <a href="#related" className="block py-1.5 pl-4 text-sm text-fg-1 no-underline hover:text-brand">
+                    Related assessments
+                  </a>
+                </li>
               </ul>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Which of these apply is set during scoping. We test the
-                scenarios agreed for your environment and report what the
-                testing established - not every scenario that could
-                theoretically exist.
-              </p>
             </div>
+          </nav>
+          <div className="min-w-0">
+            {blocks.map((b) => (
+              <SectionBlock key={b.id} id={b.id} title={b.title}>
+                {b.node}
+              </SectionBlock>
+            ))}
           </div>
         </div>
-      </section>
+      </Container>
 
-      {/* Methodology */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <Workflow className="size-4" />
-                Methodology
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">Our Process</h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {service.methodology.map((step) => (
-                <div
-                  key={step.num}
-                  className="relative rounded-xl border border-border/60 bg-card/50 p-5"
-                >
-                  <span className="font-mono text-2xl font-bold text-primary/40">
-                    {step.num}
+      <section id="related" aria-labelledby="related-h" className="border-t border-line-1 bg-bg-1 py-16 md:py-20">
+        <Container>
+          <h2 id="related-h" className={`${H2_CLASS} !text-[clamp(1.5rem,1.25rem+1vw,2rem)]`}>
+            Related assessments
+          </h2>
+          <ul className="mt-8 grid gap-px border border-line-1 bg-line-1 md:grid-cols-3">
+            {related.map((r) => (
+              <li key={r.slug} className="bg-bg-0">
+                <Link href={`/${r.slug}`} className="group flex h-full flex-col p-6 no-underline">
+                  <span className="text-lg font-semibold text-fg-0 group-hover:text-brand">{r.title}</span>
+                  <span className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-fg-1">{r.shortDesc}</span>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    Learn more <span className="sr-only">about {r.title}</span>
+                    <ArrowRight aria-hidden="true" className="size-4" />
                   </span>
-                  <h3 className="mt-2 text-sm font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {step.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Deliverables */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <FileText className="size-4" />
-                Deliverables
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">
-                What You Receive
-              </h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {DELIVERABLES.map((d) => (
-                <div
-                  key={d}
-                  className="flex items-center gap-2 rounded-lg border border-border/60 bg-card/50 p-3"
-                >
-                  <Check className="size-4 shrink-0 text-primary" />
-                  <span className="text-sm font-medium">{d}</span>
-                </div>
-              ))}
-              <p className="col-span-full mt-2 text-sm text-muted-foreground">
-                Once you have patched, retesting and a retest report are
-                available as a separate, discounted engagement - the rate is
-                agreed in writing during scoping.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Coverage */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <Boxes className="size-4" />
-                Coverage
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Technologies We Test
-              </h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {service.coverage.map((group) => (
-                <div
-                  key={group.category}
-                  className="rounded-xl border border-border/60 bg-card/50 p-5"
-                >
-                  <h3 className="mb-3 text-sm font-semibold">
-                    {group.category}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-md border border-border/60 bg-secondary/50 px-2.5 py-1 text-xs font-medium"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Standards */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                <ShieldCheck className="size-4" />
-                Standards
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Compliance Mapping
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {service.standards.map((std) => (
-                <span
-                  key={std}
-                  className="rounded-lg border border-border/60 bg-card/50 px-3 py-1.5 text-sm font-medium"
-                >
-                  {std}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            Questions
-          </p>
-          <h2 className="mb-8 text-2xl font-bold tracking-tight">
-            Frequently Asked
-          </h2>
-          <Accordion type="single" collapsible>
-            {service.faqs.map((faq, i) => (
-              <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.a}
-                </AccordionContent>
-              </AccordionItem>
+                </Link>
+              </li>
             ))}
-          </Accordion>
-        </div>
+          </ul>
+        </Container>
       </section>
 
-      {/* More Services */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            More Services
-          </p>
-          <h2 className="mb-8 text-2xl font-bold tracking-tight">
-            Related Assessments
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {related.map((rel) => (
-              <Link
-                key={rel.slug}
-                href={`/${rel.slug}`}
-                className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
-              >
-                <h3 className="font-semibold">{rel.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                  {rel.shortDesc}
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm text-primary">
-                  Learn more
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="relative scroll-mt-20 py-20">
-        <div className="pointer-events-none absolute inset-0 cyber-grid opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ContactForm />
-        </div>
-      </section>
+      <EnquirySection form={<ContactForm />} />
     </>
   );
 }
@@ -373,5 +441,13 @@ export function generateServiceMetadata(slug: string) {
     title: service.title,
     description: service.metaDesc,
     alternates: { canonical: `/${service.slug}` },
+    openGraph: {
+      title: `${service.title} | BlockSecBrain`,
+      description: service.metaDesc,
+      url: `/${service.slug}`,
+      siteName: "BlockSecBrain",
+      type: "website",
+      images: [{ url: "/og-hero.png", width: 1200, height: 630, alt: `${service.title} - BlockSecBrain` }],
+    },
   };
 }

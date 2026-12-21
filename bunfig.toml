@@ -1,0 +1,6 @@
+# Bun configuration.
+#
+# Unit tests live in tests/unit. Setting the test root keeps `bun test` from
+# picking up Playwright specs under tests/e2e (they need the Playwright runner).
+[test]
+root = "tests/unit"

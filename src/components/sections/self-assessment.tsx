@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ChevronLeft, ChevronRight, RotateCcw, Wrench } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Question {
@@ -17,8 +18,8 @@ interface Question {
 
 const QUESTIONS: Question[] = [
   {
-    domain: "FIRMWARE",
-    service: { label: "IoT / OT Security", href: "/iot-ot-security" },
+    domain: "Firmware",
+    service: { label: "Firmware Security Assessment", href: "/firmware-security-assessment" },
     icon: "🔧",
     text: "How do you handle firmware signing & secure boot?",
     options: [
@@ -29,7 +30,7 @@ const QUESTIONS: Question[] = [
     ],
   },
   {
-    domain: "WEB/API",
+    domain: "Web/API",
     service: { label: "Web Application Security", href: "/web-application-security" },
     icon: "🌐",
     text: "How is authentication & authorization tested in your web apps?",
@@ -41,7 +42,7 @@ const QUESTIONS: Question[] = [
     ],
   },
   {
-    domain: "CLOUD",
+    domain: "Cloud",
     service: { label: "Cloud Security", href: "/cloud-security" },
     icon: "☁️",
     text: "How do you manage cloud IAM privilege paths?",
@@ -65,19 +66,7 @@ const QUESTIONS: Question[] = [
     ],
   },
   {
-    domain: "AI",
-    service: { label: "AI Security Assessment", href: "/ai-security" },
-    icon: "🤖",
-    text: "How do you test LLM / agentic systems for abuse?",
-    options: [
-      { label: "Not tested", level: "Initial", score: 0 },
-      { label: "Ad-hoc prompt tests", level: "Developing", score: 1 },
-      { label: "Structured red teaming", level: "Managed", score: 2 },
-      { label: "Continuous guardrail validation", level: "Optimised", score: 3 },
-    ],
-  },
-  {
-    domain: "COMPLIANCE",
+    domain: "Compliance",
     service: { label: "Firewall & Infrastructure Security", href: "/firewall-infrastructure-security" },
     icon: "📋",
     text: "How do you map findings to compliance frameworks?",
@@ -128,29 +117,29 @@ export function SelfAssessment() {
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             Your security maturity score
           </p>
-          <p className="mt-2 font-mono text-5xl font-bold text-primary">
+          <p className="mt-2 text-5xl font-semibold text-brand">
             {maturityPct}%
           </p>
           <p className="mt-1 text-lg font-semibold">{maturityLabel}</p>
         </div>
-        <Progress value={maturityPct} className="h-2" />
+        <Progress value={maturityPct} aria-label="Maturity score" className="h-2" />
         <div className="grid gap-3 sm:grid-cols-2">
           {QUESTIONS.map((q, i) => {
             const score = answers[i] ?? 0;
             return (
               <div
                 key={i}
-                className="flex items-center justify-between rounded-lg border border-border/60 bg-card/50 p-3"
+                className="flex items-center justify-between rounded-[4px] border border-border/60 bg-card/50 p-3"
               >
                 <span className="text-sm font-medium">
-                  {q.icon} {q.domain}
+                  {q.domain}
                 </span>
                 <span
                   className={cn(
-                    "rounded-md px-2 py-0.5 text-xs font-medium",
+                    "rounded-[2px] px-2 py-0.5 text-xs font-medium",
                     score === 3
                       ? "bg-emerald-500/15 text-emerald-400"
                       : score === 2
@@ -176,12 +165,12 @@ export function SelfAssessment() {
           );
           if (!recs.length) {
             return (
-              <div className="rounded-xl border border-primary/25 bg-primary/5 p-5">
+              <div className="rounded-[4px] border border-primary/25 bg-primary/5 p-5">
                 <h4 className="text-sm font-semibold">
-                  No obvious gaps from these six questions
+                  No obvious gaps from these five questions
                 </h4>
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  This is a six-question indicator, not an assessment - it
+                  This is a five-question indicator, not an assessment - it
                   cannot tell you whether the controls you have actually hold
                   under attack. That is what testing is for.
                 </p>
@@ -189,7 +178,7 @@ export function SelfAssessment() {
             );
           }
           return (
-            <div className="rounded-xl border border-primary/25 bg-primary/5 p-5">
+            <div className="rounded-[4px] border border-primary/25 bg-primary/5 p-5">
               <h4 className="text-sm font-semibold">
                 Where to look first
               </h4>
@@ -200,7 +189,7 @@ export function SelfAssessment() {
                 {recs.map((r) => (
                   <li key={r.q.domain} className="text-sm">
                     <span className="font-medium">
-                      {r.q.icon} {r.q.domain}
+                      {r.q.domain}
                     </span>{" "}
                     <span className="text-muted-foreground">&rarr;</span>{" "}
                     <a
@@ -220,8 +209,8 @@ export function SelfAssessment() {
             <RotateCcw className="size-4" />
             Retake assessment
           </Button>
-          <Button asChild className="cyber-glow">
-            <a href="/#contact">Discuss these results</a>
+          <Button asChild className="">
+            <Link href="/contact">Discuss these results</Link>
           </Button>
         </div>
       </div>
@@ -240,12 +229,11 @@ export function SelfAssessment() {
           {answeredCount}/{QUESTIONS.length} answered
         </span>
       </div>
-      <Progress value={progress} className="h-1.5" />
+      <Progress value={progress} aria-label="Assessment progress" className="h-1.5" />
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <span className="text-lg">{q.icon}</span>
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold text-muted-foreground">
             {q.domain}
           </span>
         </div>
@@ -256,7 +244,7 @@ export function SelfAssessment() {
               key={i}
               onClick={() => selectAnswer(opt.score)}
               className={cn(
-                "flex items-center justify-between rounded-lg border p-3 text-left transition-all hover:border-primary/50 hover:bg-accent/30",
+                "flex items-center justify-between rounded-[4px] border p-3 text-left transition-all hover:border-primary/50 hover:bg-accent/30",
                 answers[current] === opt.score
                   ? "border-primary bg-primary/5"
                   : "border-border/60"
@@ -284,7 +272,7 @@ export function SelfAssessment() {
             size="sm"
             onClick={() => setShowResults(true)}
             disabled={answeredCount < QUESTIONS.length}
-            className="cyber-glow"
+            className=""
           >
             View results
             <ChevronRight className="size-4" />

@@ -73,6 +73,62 @@ interface ModuleState {
 
 const fetchCache = new Map<string, unknown>();
 
+// Response shapes of the public APIs used below. Only the fields this console
+// reads are declared; everything else in the JSON is ignored.
+
+/** DNS-over-HTTPS JSON answer (dns.google and cloudflare-dns.com). */
+interface DohResponse {
+  AD?: boolean;
+  Answer?: { data: string }[];
+}
+
+/** One jCard property, for example ["fn", {}, "text", "Example Registrar"]. */
+type VcardProperty = [string, unknown, string, unknown];
+
+interface RdapEntity {
+  roles?: string[];
+  vcardArray?: [string, VcardProperty[]];
+}
+
+/** RDAP domain object (RFC 9083). */
+interface RdapDomain {
+  ldhName: string;
+  entities?: RdapEntity[];
+  events?: { eventAction: string; eventDate: string }[];
+  status?: string[];
+  nameservers?: { ldhName: string }[];
+}
+
+/** ipwho.is response, also used as the normalised shape for the ipapi.co fallback. */
+interface GeoData {
+  success?: boolean;
+  ip: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+  connection?: { org?: string; isp?: string; asn?: string | number };
+  timezone?: { id: string };
+  type: string;
+}
+
+/** ipapi.co response (fallback GeoIP source). */
+interface IpapiResponse {
+  ip: string;
+  city?: string;
+  region?: string;
+  country_name?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+  org?: string;
+  asn?: string;
+  timezone: string;
+  version: string;
+}
+
 async function cachedFetch(
   url: string,
   timeout: number,
@@ -94,7 +150,7 @@ async function cachedFetch(
   }
 }
 
-async function fetchJson<T = any>(
+async function fetchJson<T>(
   url: string,
   timeout = 9000,
   headers?: Record<string, string>
@@ -110,12 +166,12 @@ async function fetchJson<T = any>(
   }
 }
 
-async function resolveDns(name: string, type: string): Promise<any> {
-  const viaGoogle = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`, 7000);
+async function resolveDns(name: string, type: string): Promise<DohResponse | null> {
+  const viaGoogle = await fetchJson<DohResponse>(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`, 7000);
   // Cloudflare's DoH endpoint returns 400 without this Accept header.
   return (
     viaGoogle ??
-    (await fetchJson(
+    (await fetchJson<DohResponse>(
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
       7000,
       { Accept: "application/dns-json" }
@@ -257,7 +313,7 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
     };
   }
 
-  const data = await fetchJson<any>(`${base}domain/${encodeURIComponent(domain)}`);
+  const data = await fetchJson<RdapDomain>(`${base}domain/${encodeURIComponent(domain)}`);
   if (!data) {
     return {
       rows: [{ k: "RDAP", v: "Source unavailable - the registry could not be reached. This is not a result for the target.", status: "warn" }],
@@ -266,9 +322,9 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
     };
   }
 
-  const registrarEntity = (data.entities || []).find((e: any) => (e.roles || []).includes("registrar"));
+  const registrarEntity = (data.entities || []).find((e) => (e.roles || []).includes("registrar"));
   const eventDate = (action: string) => {
-    const ev = data.events?.find((e: any) => e.eventAction === action);
+    const ev = data.events?.find((e) => e.eventAction === action);
     return ev ? ev.eventDate.slice(0, 10) : "";
   };
   const expires = eventDate("expiration");
@@ -277,9 +333,10 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
     const daysLeft = (new Date(expires).getTime() - Date.now()) / 86400000;
     expiryStatus = daysLeft < 30 ? "bad" : daysLeft < 90 ? "warn" : "ok";
   }
-  const registrarName = registrarEntity
-    ? (registrarEntity.vcardArray?.[1] || []).find((f: any) => f[0] === "fn")?.[3] ?? null
-    : null;
+  const registrarFn = registrarEntity
+    ? (registrarEntity.vcardArray?.[1] || []).find((f) => f[0] === "fn")?.[3]
+    : undefined;
+  const registrarName = typeof registrarFn === "string" ? registrarFn : null;
 
   return {
     rows: [
@@ -289,7 +346,7 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
       { k: "Updated", v: eventDate("last changed") },
       { k: "Expires", v: expires, status: expiryStatus },
       { k: "Status", v: (data.status || []).join(", ") },
-      { k: "Nameservers", v: (data.nameservers || []).map((n: any) => n.ldhName).join("\n") },
+      { k: "Nameservers", v: (data.nameservers || []).map((n) => n.ldhName).join("\n") },
     ],
     status: registrarName ? "ok" : "partial",
     statusClass: registrarName ? "ok" : "warn",
@@ -297,9 +354,9 @@ async function moduleWhois(domain: string): Promise<ModuleResult> {
 }
 
 async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult> {
-  let data = await fetchJson<any>(`https://ipwho.is/${ip}`);
+  let data = await fetchJson<GeoData>(`https://ipwho.is/${ip}`);
   if (!data?.success) {
-    const alt = await fetchJson<any>(`https://ipapi.co/${ip}/json/`);
+    const alt = await fetchJson<IpapiResponse>(`https://ipapi.co/${ip}/json/`);
     if (alt) {
       data = {
         success: true,
@@ -339,8 +396,8 @@ async function moduleGeo(ip: string, ctx: ScanContext): Promise<ModuleResult> {
       { k: "Type", v: data.type },
       { k: "Country", v: `${countryFlag(data.country_code)} ${data.country || ""}`.trim() },
       { k: "City / Region", v: [data.city, data.region].filter(Boolean).join(", ") },
-      { k: "Timezone", v: data.timezone?.id },
-      { k: "Org / ISP", v: data.connection?.org || data.connection?.isp },
+      { k: "Timezone", v: data.timezone?.id ?? "" },
+      { k: "Org / ISP", v: data.connection?.org || data.connection?.isp || "" },
       { k: "ASN", v: data.connection?.asn ? "AS" + data.connection.asn : "" },
       { k: "Cloud/Hosting", v: cloud || "Unknown", status: cloud ? "info" : "none" },
       { k: "Reverse DNS", v: ptr, status: ptr ? "ok" : "none" },
@@ -356,16 +413,16 @@ async function moduleEmailAuth(domain: string): Promise<ModuleResult> {
     resolveDns("_dmarc." + domain, "TXT"),
     resolveDns(domain, "MX"),
   ]);
-  const spf = (txt?.Answer || []).map((a: any) => a.data.replace(/"/g, "")).find((v: string) => v.includes("v=spf1"));
-  const dmarc = (dmarcTxt?.Answer || []).map((a: any) => a.data.replace(/"/g, "")).find((v: string) => v.includes("v=DMARC1"));
-  const mxRecords: string[] = (mx?.Answer || []).map((a: any) => a.data);
+  const spf = (txt?.Answer || []).map((a) => a.data.replace(/"/g, "")).find((v: string) => v.includes("v=spf1"));
+  const dmarc = (dmarcTxt?.Answer || []).map((a) => a.data.replace(/"/g, "")).find((v: string) => v.includes("v=DMARC1"));
+  const mxRecords: string[] = (mx?.Answer || []).map((a) => a.data);
   const policy = dmarc ? /p=(\w+)/.exec(dmarc)?.[1] : undefined;
 
   const dkimSelectors: string[] = [];
   await Promise.all(
     DKIM_SELECTORS.map(async (sel) => {
       const res = await resolveDns(`${sel}._domainkey.${domain}`, "TXT");
-      if (res?.Answer?.some((a: any) => /v=DKIM1|k=rsa|p=/.test(a.data))) dkimSelectors.push(sel);
+      if (res?.Answer?.some((a) => /v=DKIM1|k=rsa|p=/.test(a.data))) dkimSelectors.push(sel);
     })
   );
 
@@ -381,17 +438,6 @@ async function moduleEmailAuth(domain: string): Promise<ModuleResult> {
     statusClass: policy === "reject" ? "ok" : spf ? "warn" : "bad",
   };
 }
-
-const TECH_SIGNATURES: [string, string, string][] = [
-  ["wp-content", "CMS", "WordPress"], ["__next_data__", "Framework", "Next.js"], ["data-reactroot", "Framework", "React"],
-  ["cdn.shopify", "CMS", "Shopify"], ["squarespace", "CMS", "Squarespace"], ["drupal", "CMS", "Drupal"],
-  ["ng-version", "Framework", "Angular"], ["__nuxt__", "Framework", "Nuxt"], ["jquery", "JS", "jQuery"],
-  ["bootstrap", "JS", "Bootstrap"], ["tailwind", "JS", "Tailwind"], ["googletagmanager", "Analytics", "GTM"],
-  ["gtag(", "Analytics", "GA4"], ["google-analytics", "Analytics", "GA"], ["connect.facebook", "Analytics", "Meta Pixel"],
-  ["hotjar", "Analytics", "Hotjar"], ["plausible", "Analytics", "Plausible"], ["stripe", "Payments", "Stripe"],
-  ["paypal", "Payments", "PayPal"], ["recaptcha", "Security", "reCAPTCHA"], ["hcaptcha", "Security", "hCaptcha"],
-  ["cloudflare", "Infra", "Cloudflare"], ["fonts.googleapis", "Fonts", "Google Fonts"],
-];
 
 function modulePivots(target: Target): ModuleResult {
   const v = target.value;
@@ -502,7 +548,7 @@ function ModuleCard({ mod }: { mod: ModuleState }) {
           {mod.loading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
           ) : (
-            <span className={cn("font-mono text-[10px]", STATUS_TEXT[mod.statusClass] || "text-muted-foreground")}>{mod.status}</span>
+            <span className={cn("font-mono text-xs", STATUS_TEXT[mod.statusClass] || "text-muted-foreground")}>{mod.status}</span>
           )}
           <span className="text-xs text-muted-foreground">{collapsed ? "▸" : "▾"}</span>
         </div>
@@ -520,7 +566,7 @@ function ModuleCard({ mod }: { mod: ModuleState }) {
               {mod.rows.map((row, i) => (
                 <div key={i} className="flex items-start gap-2 border-b border-border/20 py-1 last:border-0">
                   {row.status && <span className={cn("mt-1 h-1.5 w-1.5 shrink-0 rounded-full", STATUS_DOT[row.status])} />}
-                  <span className="w-32 shrink-0 font-mono text-[11px] text-muted-foreground">{row.k}</span>
+                  <span className="w-32 shrink-0 font-mono text-xs text-muted-foreground">{row.k}</span>
                   <div className="min-w-0 flex-1">
                     <ModuleRow row={row} />
                   </div>
@@ -655,7 +701,7 @@ export function OsintConsole() {
             aria-label="OSINT target"
           />
         </div>
-        <Button onClick={() => runScan()} disabled={scanning} size="lg" className="cyber-glow">
+        <Button onClick={() => runScan()} disabled={scanning} size="lg" className="">
           {scanning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Terminal className="mr-2 h-4 w-4" />}
           {scanning ? "Scanning…" : "Scan"}
         </Button>
@@ -671,7 +717,7 @@ export function OsintConsole() {
                 setTarget(ex);
                 runScan(ex);
               }}
-              className="rounded-full border border-border/50 bg-background/40 px-3 py-1 font-mono text-xs text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+              className="rounded-[2px] border border-line-1 bg-bg-0 px-3 py-1 font-mono text-xs text-muted-foreground transition hover:border-primary/40 hover:text-primary"
             >
               {ex}
             </button>
@@ -686,7 +732,7 @@ export function OsintConsole() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-lg font-bold text-primary">{current.value}</span>
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="font-mono text-xs">
                     {current.type}
                   </Badge>
                   {scanning && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
@@ -699,7 +745,7 @@ export function OsintConsole() {
                 </div>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link href="/#contact">Request full assessment</Link>
+                <Link href="/contact">Request full assessment</Link>
               </Button>
             </div>
           </div>
@@ -713,7 +759,7 @@ export function OsintConsole() {
           <div className="rounded-lg border border-border/40 bg-background/40 p-3 text-center text-xs text-muted-foreground">
             Passive OSINT from public sources (DNS-over-HTTPS, RDAP registries, ipwho.is). Data is
             real but read-only - no active scanning or exploitation. For active validation,{" "}
-            <Link href="/#contact" className="text-primary hover:underline">
+            <Link href="/contact" className="text-primary hover:underline">
               request an assessment
             </Link>
             .

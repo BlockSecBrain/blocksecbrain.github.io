@@ -1,16 +1,7 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/sections/contact-form";
 import Link from "next/link";
-import {
-  ChevronRight,
-  ShieldCheck,
-  Users,
-  Target,
-  HeartHandshake,
-  ArrowRight,
-  BadgeCheck,
-  Linkedin,
-  FileText,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -18,62 +9,34 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ContactForm } from "@/components/sections/contact-form";
-import { BUSINESS, SOCIAL } from "@/lib/site";
+import { EnquirySection, H2_CLASS, H3_CLASS, PageHero, Section, SectionHead } from "@/components/primitives/section";
+import { BUSINESS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Independent cybersecurity specialists. No product sales, no vendor commissions - outcome-focused testing across firmware, cloud, applications and AI.",
+    "Independent cybersecurity specialists. No product sales, no vendor commissions - outcome-focused testing across firmware, cloud and applications.",
   alternates: { canonical: "/about" },
 };
 
 const VALUES = [
   {
-    icon: ShieldCheck,
-    title: "No Bias",
+        title: "No Bias",
     desc: "We sell no hardware, software, or vendor products. Ever.",
   },
   {
-    icon: Users,
-    title: "Expert-Driven",
+        title: "Expert-Driven",
     desc: "Every engagement is run by senior researchers, not handed to juniors.",
   },
   {
-    icon: Target,
-    title: "Outcome Focused",
+        title: "Outcome Focused",
     desc: "We measure success by risk reduced, not hours billed.",
   },
   {
-    icon: HeartHandshake,
-    title: "Client-First",
+        title: "Client-First",
     desc: "Direct engineer access throughout, and discounted retesting once you have patched.",
   },
 ];
-
-const BUSINESS_FACTS = [
-  { term: "Registered Enterprise", value: BUSINESS.registeredName },
-  { term: "Brand", value: BUSINESS.brand },
-  {
-    term: "Udyam Registration Number",
-    value: BUSINESS.udyamNumber,
-    mono: true,
-  },
-  { term: "Enterprise Type", value: BUSINESS.enterpriseType },
-  { term: "Major Activity", value: BUSINESS.majorActivity },
-  {
-    term: "Security Consulting Classification",
-    value: `NIC ${BUSINESS.nicPrimary.code} - ${BUSINESS.nicPrimary.label}`,
-  },
-  {
-    term: "Additional Classification",
-    value: `NIC ${BUSINESS.nicAdditional.code} - ${BUSINESS.nicAdditional.label}`,
-  },
-  { term: "Business Commencement", value: BUSINESS.commencementDate },
-  { term: "Enterprise Registration", value: BUSINESS.registrationDate },
-  { term: "Official Business Email", value: BUSINESS.officialEmail },
-];
-
 const METHODOLOGY = [
   {
     num: "01",
@@ -129,7 +92,7 @@ const FAQ_ITEMS = [
     a: "BlockSecBrain. We own the engagement end to end - scoping, testing, validation of every finding, the final report, and the retest. You have a single accountable point of contact throughout, and we stand behind the technical accuracy of everything we deliver.",
   },
   {
-    q: "How do you stay unbiased across firmware, cloud, and AI?",
+    q: "How do you stay unbiased across firmware, cloud, and applications?",
     a: "We have no vendor partnerships, no reseller agreements, and no product commissions. Our methodology and tooling are selected per engagement based on the attack surface, not commercial incentives. We also build custom tooling and AI-assisted discovery pipelines where off-the-shelf tools fall short.",
   },
 ];
@@ -137,264 +100,116 @@ const FAQ_ITEMS = [
 export default function AboutPage() {
   return (
     <>
-      {/* Breadcrumb */}
-      <div className="border-b border-border/60 bg-card/30">
-        <div className="container mx-auto max-w-7xl px-4 py-3">
-          <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-primary">
-              Home
-            </Link>
-            <ChevronRight className="size-3.5" />
-            <span className="text-foreground">About</span>
-          </nav>
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="cyber-grid absolute inset-0 opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
-        <div className="container relative mx-auto max-w-4xl px-4 py-14 md:py-20">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-            Independent Cybersecurity Specialists
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
-            About BlockSecBrain
-          </h1>
-          <p className="mt-6 text-base text-muted-foreground md:text-lg">
+      <PageHero
+        trail={[{ label: "About Us", href: "/about" }]}
+        eyebrow="Independent cybersecurity specialists"
+        title="About BlockSecBrain"
+        lead={
+          <p>
             We were founded to bridge the gap between what organisations are
             sold and the security validation they actually need - no hardware
             sales, no vendor agenda, just expert-driven, outcome-focused testing
-            across firmware, cloud, applications, and AI.
+            across firmware, cloud, and applications.
           </p>
-        </div>
-      </section>
+        }
+      />
 
       {/* Our Story + Values */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-                Our Story
+      <Section className="!border-t-0" labelledBy="story-h">
+        <div className="grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <div>
+            <SectionHead id="story-h" label="Our story" title="Honest guidance over sales targets" className="!mb-6" />
+            <div className="space-y-4 text-lg leading-relaxed text-fg-1">
+              <p>
+                We&apos;re a team of independent cybersecurity specialists who
+                believe honest guidance matters more than sales targets. We
+                don&apos;t sell hardware, promote products, or chase sales
+                quotas. Our focus is entirely on deep expertise and honest
+                guidance.
               </p>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Honest guidance over sales targets
-              </h2>
-              <div className="mt-4 space-y-4 text-sm text-muted-foreground md:text-base">
-                <p>
-                  We&apos;re a team of independent cybersecurity specialists who
-                  believe honest guidance matters more than sales targets. We
-                  don&apos;t sell hardware, promote products, or chase sales
-                  quotas. Our focus is entirely on deep expertise and honest
-                  guidance.
-                </p>
-                <p>
-                  Our practice spans firmware, hardware, cloud, web and mobile
-                  applications, and network infrastructure - now extended with
-                  AI Security Assessment for LLMs, GenAI, and agentic systems.
-                </p>
-              </div>
-              <Button asChild className="mt-6 cyber-glow">
-                <Link href="/#contact">
-                  Work with us
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
+              <p>
+                Our practice spans firmware, hardware, cloud, web and mobile
+                applications, and network infrastructure.
+              </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {VALUES.map((val) => (
-                <div
-                  key={val.title}
-                  className="rounded-xl border border-border/60 bg-card/50 p-5"
-                >
-                  <val.icon className="mb-3 size-6 text-primary" />
-                  <h3 className="text-sm font-semibold">{val.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {val.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <Button asChild className="mt-8">
+              <Link href="/contact">Work with us</Link>
+            </Button>
           </div>
-        </div>
-      </section>
-
-      {/* Business Identity */}
-      <section
-        id="business-identity"
-        className="scroll-mt-20 border-b border-border/60 py-14 md:py-20"
-      >
-        <div className="container mx-auto max-w-7xl px-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            Business Identity
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight">
-            Business Verification
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm text-muted-foreground md:text-base">
-            BlockSecBrain operates under {BUSINESS.registeredName}, a
-            Udyam-registered {BUSINESS.enterpriseType} focused on cybersecurity
-            assessment and security consulting.
-          </p>
-
-          <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {BUSINESS_FACTS.map((fact) => (
-              <div
-                key={fact.term}
-                className="rounded-xl border border-border/60 bg-card/50 p-5"
-              >
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {fact.term}
-                </dt>
-                <dd
-                  className={`mt-1 break-words text-sm font-medium ${
-                    fact.mono ? "font-mono" : ""
-                  }`}
-                >
-                  {fact.value}
-                </dd>
+          <dl className="grid gap-px self-start border border-line-1 bg-line-1 sm:grid-cols-2">
+            {VALUES.map((val) => (
+              <div key={val.title} className="bg-bg-0 p-6">
+                <dt className={H3_CLASS}>{val.title}</dt>
+                <dd className="mt-2 text-[0.9375rem] leading-relaxed text-fg-1">{val.desc}</dd>
               </div>
             ))}
           </dl>
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-border/60 bg-card/30 p-5">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <BadgeCheck className="size-4 text-primary" />
-                What this registration covers
-              </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {BUSINESS.registeredName} is registered under the Government of
-                India&apos;s Udyam Registration system. Udyam registration
-                establishes MSME business registration and enterprise identity
-                only - it is not a security certification, an accreditation, or
-                a government approval of security services.
-              </p>
-              <p className="mt-3 text-sm text-muted-foreground">
-                The business has been operating since{" "}
-                {BUSINESS.commencementDate}. The enterprise was registered under
-                Udyam later, on {BUSINESS.registrationDate}.
-              </p>
-              {BUSINESS.certificateUrl ? (
-                <a
-                  href={BUSINESS.certificateUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"
-                >
-                  <FileText className="size-3.5" />
-                  View Udyam Registration Certificate
-                </a>
-              ) : null}
-            </div>
-
-            <div className="rounded-xl border border-border/60 bg-card/30 p-5">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <Linkedin className="size-4 text-primary" />
-                Official channels
-              </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                These are the only channels operated by {BUSINESS.registeredName}.
-                Verify any correspondence claiming to be from BlockSecBrain
-                against them.
-              </p>
-              <div className="mt-4 space-y-2 text-sm">
-                <a
-                  href={SOCIAL.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
-                >
-                  <Linkedin className="size-3.5" />
-                  BlockSecBrain on LinkedIn
-                </a>
-                <a
-                  href={`mailto:${BUSINESS.officialEmail}`}
-                  className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
-                >
-                  <ShieldCheck className="size-3.5" />
-                  {BUSINESS.officialEmail}
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
+      </Section>
 
       {/* Methodology */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-              Methodology
+      <Section tone="tint" labelledBy="deliver-h">
+        <SectionHead id="deliver-h" label="Methodology" title="How we deliver" />
+        <ol className="border-t-2 border-fg-0">
+          {METHODOLOGY.map((step) => (
+            <li key={step.num} className="grid gap-1 border-b border-line-1 py-5 md:grid-cols-[64px_20rem_1fr] md:gap-8">
+              <span className="font-mono text-brand">{step.num}</span>
+              <h3 className="font-semibold text-fg-0">{step.title}</h3>
+              <p className="text-fg-1">{step.desc}</p>
+            </li>
+          ))}
+        </ol>
+        <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-fg-0">
+          {["No product sales, ever", "Senior researcher on every engagement", "Discounted post-remediation retest"].map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <Check aria-hidden="true" className="size-4 text-brand" />
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-10">
+          <Link href="/methodology" className="font-semibold">Read our full assessment methodology</Link>
+        </p>
+      </Section>
+
+      {/* Business identity summary */}
+      <Section labelledBy="identity-h" id="business-identity">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div>
+            <h2 id="identity-h" className={H2_CLASS}>Business Verification</h2>
+            <p className="mt-4 text-lg text-fg-1">
+              BlockSecBrain operates under {BUSINESS.registeredName}, a
+              Udyam-registered {BUSINESS.enterpriseType} focused on cybersecurity
+              assessment and security consulting.
             </p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
-              How We Deliver
-            </h2>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {METHODOLOGY.map((step) => (
-              <div
-                key={step.num}
-                className="rounded-xl border border-border/60 bg-card/50 p-5"
-              >
-                <span className="font-mono text-2xl font-bold text-primary/40">
-                  {step.num}
-                </span>
-                <h3 className="mt-2 text-sm font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-primary" />
-              No product sales, ever
-            </span>
-            <span className="flex items-center gap-2">
-              <Users className="size-4 text-primary" />
-              Senior researcher on every engagement
-            </span>
-            <span className="flex items-center gap-2">
-              <HeartHandshake className="size-4 text-primary" />
-              Discounted post-remediation retest
-            </span>
+          <div className="lg:text-right">
+            <Button asChild variant="outline">
+              <Link href="/business-verification">View registered business details</Link>
+            </Button>
           </div>
         </div>
-      </section>
+      </Section>
 
       {/* FAQ */}
-      <section className="border-b border-border/60 py-14 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            Questions
-          </p>
-          <h2 className="mb-8 text-2xl font-bold tracking-tight">
-            Frequently Asked
-          </h2>
-          <Accordion type="single" collapsible>
-            {FAQ_ITEMS.map((item, i) => (
-              <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+      <Section tone="tint" labelledBy="faq-h">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHead id="faq-h" label="Questions" title="Frequently asked" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion type="single" collapsible className="border-t border-line-1">
+              {FAQ_ITEMS.map((item, i) => (
+                <AccordionItem key={i} value={`item-${i}`} className="border-b border-line-1">
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-fg-0">{item.q}</AccordionTrigger>
+                  <AccordionContent className="pb-5 text-fg-1">{item.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
         </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="relative scroll-mt-20 py-20">
-        <div className="pointer-events-none absolute inset-0 cyber-grid opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ContactForm />
-        </div>
-      </section>
+      </Section>
+      <EnquirySection form={<ContactForm />} />
     </>
   );
 }

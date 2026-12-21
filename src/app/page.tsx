@@ -1,23 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ShieldCheck,
-  Cpu,
-  Car,
-  Factory,
-  HeartPulse,
-  Cloud,
-  Building2,
-  Terminal,
-  Wrench,
-  Search,
-  BookOpen,
-  ChevronDown,
-  Check,
-  X,
-  BadgeCheck,
-} from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -25,36 +8,20 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { PricingEstimator } from "@/components/sections/pricing-estimator";
 import { KillChain } from "@/components/sections/kill-chain";
-import { ServiceDirectory } from "@/components/sections/service-directory";
 import { ValidationFlow } from "@/components/sections/validation-flow";
 import { ContactForm } from "@/components/sections/contact-form";
-import { SecurityGlossary } from "@/components/sections/security-glossary";
-import { SelfAssessment } from "@/components/sections/self-assessment";
-import { SERVICES } from "@/lib/services";
-import {
-  SITE,
-  BUSINESS,
-  STATS,
-  INDUSTRIES,
-  CAPABILITIES,
-  TOOL_GROUPS,
-} from "@/lib/site";
+import { CoverageMap } from "@/components/home/coverage-map";
+import { PricingTiers } from "@/components/home/pricing-tiers";
+import { PIPELINE_STEPS, DELIVERABLES } from "@/lib/engagement";
+import { ACTIVE_SERVICES, getService } from "@/lib/services";
+import { STATS, INDUSTRIES, CAPABILITIES } from "@/lib/site";
+import { Container, Eyebrow, H1_CLASS, H3_CLASS, Section, SectionHead } from "@/components/primitives/section";
 
 // Title and description are inherited from the root layout defaults.
 // Only the canonical is set here, per-route.
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-};
-
-const INDUSTRY_ICONS: Record<string, React.ElementType> = {
-  car: Car,
-  factory: Factory,
-  cpu: Cpu,
-  "heart-pulse": HeartPulse,
-  cloud: Cloud,
-  building: Building2,
 };
 
 const FAQ_ITEMS = [
@@ -64,7 +31,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How fast can you start an engagement?",
-    a: "Most engagements start within 1-2 weeks of a signed scope. For critical situations, we can begin within 24-48 hours. Book a scoping call and we'll confirm availability immediately.",
+    a: "Most engagements start within 1-2 weeks of a signed scope. For critical situations, we can begin within 24-48 hours. Send us your scope and we'll confirm availability immediately.",
   },
   {
     q: "Do you sign NDAs and follow OPSEC?",
@@ -76,7 +43,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can you map findings to our compliance frameworks?",
-    a: "Yes. We map findings to your specific frameworks - CRA, RED, IEC 62443, ISO 27001, NIST CSF, OWASP, and others - in a single engagement, so you get compliance evidence alongside technical findings.",
+    a: "Yes. We map findings to your specific frameworks - CRA, IEC 62443, ISO 27001, NIST CSF, OWASP, and others - in a single engagement, so you get compliance evidence alongside technical findings.",
   },
   {
     q: "How does the Hybrid 'pay-per-finding' model actually work?",
@@ -88,713 +55,303 @@ const FAQ_ITEMS = [
   },
 ];
 
-const PIPELINE_STEPS = [
-  {
-    num: "01",
-    title: "Scoping & Recon",
-    desc: "Define targets, depth, timing, safety constraints, and escalation paths before testing begins.",
-  },
-  {
-    num: "02",
-    title: "AI-Assisted Discovery",
-    desc: "Accelerate recon, highlight likely abuse paths, and correlate signals across binaries, apps, telemetry, and docs.",
-  },
-  {
-    num: "03",
-    title: "Firmware & Hardware Analysis",
-    desc: "Review extracted filesystems, boot logic, hardcoded material, binary protections, and hardware interfaces.",
-  },
-  {
-    num: "04",
-    title: "Threat Intelligence Correlation",
-    desc: "Map issues to exploitability, known attacker patterns, supply-chain exposure, and business-specific blast radius.",
-  },
-  {
-    num: "05",
-    title: "Executive Security Reporting",
-    desc: "Risk-rated remediation guidance, proof-of-concept evidence, and sections tailored for both technical and leadership teams.",
-  },
+const ATTACK_SURFACES = [
+  { title: "Firmware", desc: "Boot chain, update paths, binaries" },
+  { title: "IoT / OT", desc: "Protocols, field devices, industrial edge" },
+  { title: "Cloud", desc: "Identity, workloads, exposed services" },
 ];
 
-const PRICING_TIERS = [
-  {
-    name: "Standard Security Testing",
-    badge: "ENTERPRISE GRADE",
-    desc: "Full-cycle security testing with transparent pricing after a scope walkthrough. Suitable for well-defined applications and enterprise-grade systems.",
-    features: [
-      "Full test planning, execution, and reporting",
-      "Covers OWASP Top 10 and SANS 25",
-      "Custom business-logic flaw testing",
-      "Transparent pricing after scope walkthrough",
-      "Ideal for enterprise-grade systems",
-    ],
-    cta: "Request Scope",
-    href: "/#contact",
-    popular: false,
-  },
-  {
-    name: "Hybrid Security Testing",
-    badge: "BEST VALUE",
-    desc: "Outcome-based assessment. You pay for verified vulnerabilities - each one independently reviewed and reproduced by BlockSecBrain before it becomes a billable finding.",
-    features: [
-      "Pay per verified, reproduced finding",
-      "Web, mobile, API, and infrastructure testing",
-      "Source code and wildcard domain coverage",
-      "Scalable to any budget or team size",
-      "Post-remediation retest as a separate, discounted engagement",
-    ],
-    cta: "Start Hybrid Assessment",
-    href: "/#contact",
-    popular: true,
-  },
-  {
-    name: "Offensive Security Testing",
-    badge: "ADVERSARY SIMULATION",
-    desc: "Combines external attacker simulation with insider insights. Flexible post-assessment billing for mature applications needing deeper privilege and business-logic validation.",
-    features: [
-      "External attacker simulation",
-      "Internal logic validation",
-      "Deep privilege escalation testing",
-      "Flexible post-assessment billing",
-      "Ideal for mature, complex applications",
-    ],
-    cta: "Discuss Advanced Testing",
-    href: "/#contact",
-    popular: false,
-  },
-];
 
-const COMPARISON_ROWS = [
-  {
-    category: "Independence",
-    feature: "Sells hardware or software products",
-    blocksecbrain: "Never",
-    typicalVendor: "Frequently",
-    reseller: "Commonly",
-  },
-  {
-    category: "Independence",
-    feature: "Takes vendor referral fees / commissions",
-    blocksecbrain: "Never",
-    typicalVendor: "Sometimes",
-    reseller: "Commonly",
-  },
-  {
-    category: "Independence",
-    feature: "Recommendations tied to a sales quota",
-    blocksecbrain: "Never",
-    typicalVendor: "Frequently",
-    reseller: "Commonly",
-  },
-  {
-    category: "Expertise",
-    feature: "Scoping team also tests, reports, and supports remediation",
-    blocksecbrain: "Standard",
-    typicalVendor: "Sometimes",
-    reseller: "Rarely",
-  },
-  {
-    category: "Expertise",
-    feature: "Reported findings carry manual proof-of-concept evidence",
-    blocksecbrain: "Standard",
-    typicalVendor: "Mixed",
-    reseller: "Rarely",
-  },
-  {
-    category: "Expertise",
-    feature: "Firmware / hardware / IoT-OT depth",
-    blocksecbrain: "Core focus",
-    typicalVendor: "Varies",
-    reseller: "Rarely",
-  },
-  {
-    category: "Expertise",
-    feature: "AI / LLM red-teaming capability",
-    blocksecbrain: "Core focus",
-    typicalVendor: "Emerging",
-    reseller: "Rarely",
-  },
-  {
-    category: "Delivery",
-    feature: "Critical-finding escalation",
-    blocksecbrain: "Same day",
-    typicalVendor: "3-7 days",
-    reseller: "Varies",
-  },
-  {
-    category: "Delivery",
-    feature: "Post-remediation retest",
-    blocksecbrain: "Discounted",
-    typicalVendor: "Paid add-on",
-    reseller: "Rarely",
-  },
-  {
-    category: "Delivery",
-    feature: "Multi-framework compliance mapping (one engagement)",
-    blocksecbrain: "Yes",
-    typicalVendor: "Sometimes",
-    reseller: "Rarely",
-  },
-  {
-    category: "Value",
-    feature: "Pay-per-finding (Hybrid) model",
-    blocksecbrain: "Yes",
-    typicalVendor: "Uncommon",
-    reseller: "Uncommon",
-  },
-  {
-    category: "Value",
-    feature: "Transparent pricing after scope walkthrough",
-    blocksecbrain: "Yes",
-    typicalVendor: "Sometimes",
-    reseller: "Rarely",
-  },
-];
+/** The original five services keep their cards; the specialist services are listed below them. */
+const CORE = [
+  "web-application-security",
+  "mobile-application-security",
+  "cloud-security",
+  "firewall-infrastructure-security",
+  "iot-ot-security",
+].map((s) => getService(s)!);
+const SPECIALIST = [
+  "api-security-assessment",
+  "ot-industrial-cybersecurity",
+  "firmware-security-assessment",
+  "hardware-security-assessment",
+  "red-team-assessment",
+].map((s) => getService(s)!);
+const PRODUCT = ACTIVE_SERVICES.filter((s) => s.group === "product");
 
-function SectionHeading({
-  label,
-  title,
-  desc,
-  className,
-}: {
-  label?: string;
-  title: string;
-  desc?: string;
-  className?: string;
-}) {
-  return (
-    <div className={`mx-auto max-w-3xl text-center ${className ?? ""}`}>
-      {label && (
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-          {label}
-        </p>
-      )}
-      <h2 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">
-        {title}
-      </h2>
-      {desc && (
-        <p className="mt-4 text-base text-muted-foreground md:text-lg">
-          {desc}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export default function HomePage() {
   return (
     <>
-      {/* ===== Hero ===== */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="cyber-grid pointer-events-none absolute inset-0 opacity-40" />
-        {/* Radial glows */}
-        <div className="glow-blue pointer-events-none absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full blur-3xl" />
-        <div className="glow-cyan pointer-events-none absolute -right-20 top-40 h-[24rem] w-[24rem] rounded-full blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
-        <div className="container relative mx-auto max-w-7xl px-4 py-16 md:py-24 lg:py-28">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            {/* Left: text */}
-            <div className="lg:col-span-7">
-              <p className="mb-4 font-mono text-xs font-medium uppercase tracking-widest text-primary">
-                BLOCKSECBRAIN // Independent Cybersecurity Services
-              </p>
-              <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl xl:text-6xl">
-                We break things{" "}
-                <span className="text-glow text-primary">professionally</span>{" "}
-                &ndash;{" "}
-                <br />
-                before attackers break your business.
+      {/* 2. Hero */}
+      <section className="theme-navy navy-vignette">
+        <Container className="pb-20 pt-16 md:pb-24 md:pt-24">
+          <div className="grid gap-14 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-16">
+            <div>
+              <Eyebrow className="!text-brand-hi">Independent cybersecurity services</Eyebrow>
+              <h1 className={`${H1_CLASS} mt-5 max-w-[20ch]`}>
+                We break things professionally &ndash; before attackers break your business.
               </h1>
-              <p className="mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
+              <p className="mt-7 max-w-[60ch] text-lg leading-relaxed text-fg-1">
                 Firmware Security. Hardware Security. Penetration Testing.
                 Threat Intelligence. AI-Powered Security Research. We don&apos;t
                 sell hardware, promote products, or chase sales targets - we
                 deliver unbiased, expert-driven security assessments your
-                organisation truly needs. We help with RED &amp; CRA product
-                readiness for IoT and OT devices, plus AI Security Assessment
-                for LLMs, GenAI, and agentic systems.
+                organisation truly needs. We help with CRA product readiness for
+                IoT and OT devices.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="cyber-glow">
-                  <Link href="/#contact">
-                    Request Assessment
-                    <ArrowRight className="size-4" />
-                  </Link>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg">
+                  <Link href="/contact">Request Assessment</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
                   <Link href="/what-to-expect">How an engagement works</Link>
                 </Button>
               </div>
-
-              {/* Trust badges */}
-              <div className="mt-10 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-border/60 bg-card/50 p-4">
-                  <ShieldCheck className="mb-2 size-5 text-primary" />
-                  <p className="text-sm font-semibold">Unbiased Services</p>
-                  <p className="text-xs text-muted-foreground">
-                    No product pushing. No hardware sales agenda.
-                  </p>
+              <dl className="mt-12 grid gap-6 border-t border-line-1 pt-6 sm:grid-cols-2">
+                <div>
+                  <dt className="text-sm font-semibold text-fg-0">Unbiased Services</dt>
+                  <dd className="mt-1.5 text-sm text-fg-1">No product pushing. No hardware sales agenda.</dd>
                 </div>
-                <div className="rounded-xl border border-border/60 bg-card/50 p-4">
-                  <Factory className="mb-2 size-5 text-primary" />
-                  <p className="text-sm font-semibold">RED &amp; CRA Ready</p>
-                  <p className="text-xs text-muted-foreground">
-                    IoT/OT product compliance: RED, CRA, IEC 62443.
-                  </p>
+                <div>
+                  <dt className="text-sm font-semibold text-fg-0">CRA Ready</dt>
+                  <dd className="mt-1.5 text-sm text-fg-1">IoT/OT product compliance: CRA, IEC 62443.</dd>
                 </div>
-                <div className="rounded-xl border border-border/60 bg-card/50 p-4">
-                  <Cpu className="mb-2 size-5 text-primary" />
-                  <p className="text-sm font-semibold">AI-Ready Defense</p>
-                  <p className="text-xs text-muted-foreground">
-                    LLM red teaming, agentic testing, prompt injection.
-                  </p>
-                </div>
-              </div>
+              </dl>
             </div>
-
-            {/* Right: terminal mockup */}
-            <div className="lg:col-span-5">
-              <ServiceDirectory />
-            </div>
+            <CoverageMap />
           </div>
-        </div>
+        </Container>
       </section>
 
-      {/* ===== ATT&CK kill chain ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-              How An Attack Actually Unfolds
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">
-              We follow the same path an attacker would
-            </h2>
-            <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              Real intrusions are a chain, not a single flaw. We work the chain
-              end to end and stop where the rules of engagement say to stop.
-            </p>
-          </div>
-          <div className="mt-12">
-            <KillChain />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Stats ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 3. Credibility and business assurance */}
+      <section aria-label="How we work" className="border-b border-line-1 bg-bg-1">
+        <Container className="py-12 md:py-14">
+          <dl className="grid gap-px border border-line-1 bg-line-1 sm:grid-cols-2 lg:grid-cols-4">
             {STATS.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-xl border border-border/60 bg-card/50 p-6 text-center"
-              >
-                <p className="font-mono text-3xl font-bold text-primary md:text-4xl">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-sm font-semibold">{stat.label}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.sub}</p>
+              <div key={stat.label} className="flex flex-col bg-bg-0 p-6">
+                <dt className="order-2 mt-3 text-sm font-semibold text-fg-0">{stat.label}</dt>
+                <dd className="order-1 text-2xl font-semibold tracking-[-0.02em] text-brand">{stat.value}</dd>
+                <dd className="order-3 mt-1 text-sm text-fg-2">{stat.sub}</dd>
               </div>
             ))}
-          </div>
-
-          {/* Business verification */}
-          <div className="mt-6 rounded-xl border border-border/60 bg-card/30 p-6">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <BadgeCheck className="size-4 text-primary" />
-              Business &amp; Security Assurance
-            </h3>
-            <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-              {BUSINESS.registeredName} is a Udyam-registered{" "}
-              {BUSINESS.enterpriseType} providing independent cybersecurity
-              assessment and security consulting services.
-            </p>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs text-muted-foreground">Status</dt>
-                <dd className="mt-0.5 text-sm font-medium">
-                  Udyam Registered MSME
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">
-                  Udyam Registration No.
-                </dt>
-                <dd className="mt-0.5 break-words font-mono text-sm font-medium">
-                  {BUSINESS.udyamNumber}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Classification</dt>
-                <dd className="mt-0.5 text-sm font-medium">
-                  {BUSINESS.nicPrimary.label} - NIC {BUSINESS.nicPrimary.code}
-                </dd>
-              </div>
-            </dl>
-            <Link
-              href="/about#business-identity"
-              className="mt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline"
-            >
-              Business verification details
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Independent Security Validation ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Attack Surfaces"
-            title="Independent Security Validation"
-            desc="Four attack surfaces. One expert-driven team. Every finding manually reproduced and evidenced."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { title: "Firmware", desc: "Boot chain, update paths, binaries", icon: Cpu },
-              { title: "IoT / OT", desc: "Protocols, field devices, industrial edge", icon: Factory },
-              { title: "Cloud", desc: "Identity, workloads, exposed services", icon: Cloud },
-              { title: "AI Security", desc: "LLM red teaming and agent guardrails", icon: Terminal },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
-              >
-                <card.icon className="mb-3 size-6 text-primary" />
-                <h3 className="font-semibold">{card.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Industry Expertise ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Industry Expertise"
-            title="Built for Regulated and Safety-Critical Industries"
-            desc="We work where a security failure carries operational, contractual, and certification consequences - not just reputational ones."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {INDUSTRIES.map((ind) => {
-              const Icon = INDUSTRY_ICONS[ind.icon] ?? Building2;
-              return (
-                <div
-                  key={ind.title}
-                  className="rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
-                >
-                  <Icon className="mb-3 size-6 text-primary" />
-                  <h3 className="font-semibold">{ind.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {ind.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Our Services ===== */}
-      <section id="services" className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Our Services"
-            title="Six assessment types, matched to the attack surface you have"
-            desc="Our specialists run real-world simulations to uncover risk, validate exploitability, and help your organisation remediate with confidence across enterprise, embedded, cloud, and AI attack surfaces."
-          />
-
-          {/* Featured AI Security */}
-          <div className="mt-10 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card/50 p-6 md:p-8">
-            <div className="mb-4 flex items-center gap-2">
-              <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                Featured Service
-              </span>
-            </div>
-            <h3 className="text-xl font-bold md:text-2xl">
-              AI Security Assessment &amp; LLM Red Teaming
-            </h3>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground md:text-base">
-              We red team LLMs, GenAI apps, agentic workflows, and shadow AI
-              deployments using adversarial testing methods that expose control
-              failures before attackers can turn them into business risk.
-            </p>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                "Prompt injection & jailbreak testing",
-                "Agentic workflow abuse-path mapping",
-                "Tool-use & function-calling guardrail review",
-                "Training-data & RAG poisoning analysis",
-                "Shadow AI & unsanctioned model discovery",
-                "Model supply-chain & weight integrity review",
-              ].map((item) => (
-                <div key={item} className="flex items-start gap-2 text-sm">
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-            <Button asChild className="mt-6 cyber-glow" size="sm">
-              <Link href="/ai-security">
-                Explore AI Security
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </div>
-
-          {/* Service cards grid */}
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s) => (
-              <div
-                key={s.slug}
-                className="group flex flex-col rounded-xl border border-border/60 bg-card/50 p-5 transition-all hover:border-primary/50"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {s.index}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {s.tag}
-                  </span>
-                </div>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted-foreground">
-                  {s.shortDesc}
-                </p>
-                <ul className="mt-4 space-y-1">
-                  {s.bullets.map((b) => (
-                    <li
-                      key={b}
-                      className="flex items-start gap-2 text-xs text-muted-foreground"
-                    >
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4 flex items-center gap-3">
-                  <Button asChild variant="ghost" size="sm">
-                    <Link href={`/${s.slug}`}>Learn more</Link>
-                  </Button>
-                  <Button asChild variant="link" size="sm" className="text-primary">
-                    <Link href="/#contact">Request</Link>
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Assessment Pipeline ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Assessment Pipeline"
-            title="From recon to executive report"
-            desc="A repeatable pipeline that combines manual expertise, AI-assisted discovery, and threat intelligence correlation - so every finding is reproducible and business-relevant."
-          />
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {PIPELINE_STEPS.map((step) => (
-              <div
-                key={step.num}
-                className="rounded-xl border border-border/60 bg-card/50 p-5"
-              >
-                <span className="font-mono text-2xl font-bold text-primary/40">
-                  {step.num}
-                </span>
-                <h3 className="mt-2 text-sm font-semibold">{step.title}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Capability cards */}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CAPABILITIES.map((cap) => (
-              <div
-                key={cap.title}
-                className="rounded-xl border border-border/60 bg-card/30 p-4"
-              >
-                <h4 className="text-sm font-medium">{cap.title}</h4>
-                <p className="mt-1 text-xs text-muted-foreground">{cap.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Research & Validation Flow ===== */}
-      <section
-        id="validation"
-        className="border-b border-border/60 py-16 md:py-20"
-      >
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Research & Validation"
-            title="Pay only for verified vulnerabilities"
-            desc="BlockSecBrain focuses on validated security impact. Potential vulnerabilities are reviewed, reproduced and verified before they become accepted findings - so what you pay for is proven, not theoretical."
-          />
-          <div className="mt-10">
-            <ValidationFlow />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Pricing / Testing Packages ===== */}
-      <section id="pricing" className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Testing Packages"
-            title="BlockSecBrain Security Testing Models"
-            desc="Flexible engagement models for organisations that need focused testing, hybrid validation, or deeper adversarial assessment across complex environments."
-          />
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {PRICING_TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className={`relative flex flex-col rounded-2xl border p-6 ${
-                  tier.popular
-                    ? "border-primary/50 bg-primary/5 cyber-glow"
-                    : "border-border/60 bg-card/50"
-                }`}
-              >
-                {tier.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                    Most Popular
-                  </span>
-                )}
-                <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
-                  {tier.badge}
-                </p>
-                <h3 className="text-lg font-bold">{tier.name}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{tier.desc}</p>
-                <ul className="mt-4 flex-1 space-y-2">
-                  {tier.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  asChild
-                  className="mt-6"
-                  variant={tier.popular ? "default" : "outline"}
-                >
-                  <Link href={tier.href}>
-                    {tier.cta}
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-              </div>
-            ))}
-          </div>
-
-          {/* Hybrid Estimator */}
-          <div className="mt-12 rounded-2xl border border-border/60 bg-card/30 p-6 md:p-8">
-            <div className="mb-6">
-              <h3 className="text-xl font-bold">
-                Hybrid Model · Pay-Per-Finding Estimator
-              </h3>
-            </div>
-            <PricingEstimator />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Why BlockSecBrain (Comparison) ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeading
-            label="Why BlockSecBrain"
-            title="Unbiased by design - not just a marketing claim"
-            desc="Most “security” providers sell hardware, take vendor commissions, or chase sales quotas. Here's exactly how we differ from typical vendors and resellers."
-          />
-          <div className="mt-10 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="py-3 pr-4 text-left font-medium text-muted-foreground">
-                    Capability
-                  </th>
-                  <th className="px-4 py-3 text-center font-semibold">
-                    BlockSecBrain
-                    <br />
-                    <span className="text-xs font-normal text-primary">
-                      independent
-                    </span>
-                  </th>
-                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">
-                    Typical vendor
-                    <br />
-                    <span className="text-xs font-normal">product-tied</span>
-                  </th>
-                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">
-                    Reseller
-                    <br />
-                    <span className="text-xs font-normal">commission-led</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON_ROWS.map((row, i) => (
-                  <tr
-                    key={i}
-                    className="border-b border-border/40 hover:bg-accent/20"
-                  >
-                    <td className="py-3 pr-4 text-foreground">{row.feature}</td>
-                    <td className="px-4 py-3 text-center font-medium text-foreground">
-                      {row.blocksecbrain}
-                    </td>
-                    <td className="px-4 py-3 text-center text-muted-foreground">
-                      {row.typicalVendor}
-                    </td>
-                    <td className="px-4 py-3 text-center text-muted-foreground">
-                      {row.reseller}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            Comparisons describe our own operating model alongside patterns we
-            commonly encounter in the market. They are illustrative, not claims
-            about any specific vendor or reseller.
+          </dl>
+          <p className="mt-5 text-sm text-fg-1">
+            Registered business details are published on our{" "}
+            <Link href="/business-verification">business verification</Link> page.
           </p>
-        </div>
+        </Container>
       </section>
 
-      {/* ===== FAQ ===== */}
-      <section className="border-b border-border/60 py-16 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4">
-          <SectionHeading label="Questions" title="Frequently asked" />
-          <Accordion type="single" collapsible className="mt-8">
-            {FAQ_ITEMS.map((item, i) => (
-              <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
+      {/* 4. Core services */}
+      <Section id="services" labelledBy="services-h" className="!border-t-0">
+        <SectionHead
+          id="services-h"
+          align="split"
+          label="Our services"
+          title="Assessment services matched to the attack surface you have"
+          desc="Our specialists run real-world simulations to uncover risk, validate exploitability, and help your organisation remediate with confidence across enterprise, embedded, and cloud attack surfaces."
+        />
+        <ul className="grid gap-px border border-line-1 bg-line-1 md:grid-cols-2 lg:grid-cols-3">
+          {CORE.map((s) => (
+            <li key={s.slug} className="group relative flex flex-col bg-bg-0 p-7 transition-colors hover:bg-bg-1">
+              <p className="text-xs font-medium tracking-[0.04em] text-fg-2">{s.tag}</p>
+              <h3 className="mt-3 text-xl font-semibold tracking-[-0.01em]">
+                <Link href={`/${s.slug}`} className="text-fg-0 no-underline after:absolute after:inset-0 hover:text-brand">
+                  {s.title}
+                </Link>
+              </h3>
+              <p className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-fg-1">{s.shortDesc}</p>
+              <ul className="mt-5 space-y-2 border-t border-line-1 pt-5">
+                {s.bullets.map((b) => (
+                  <li key={b} className="flex items-start gap-2 text-sm text-fg-1">
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                Learn more<span className="sr-only"> about {s.title}</span>
+                <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </li>
+          ))}
+          <li className="flex flex-col bg-bg-1 p-7">
+            <h3 className={H3_CLASS}>Specialist assessments</h3>
+            <ul className="mt-4 flex-1">
+              {SPECIALIST.map((s) => (
+                <li key={s.slug} className="border-b border-line-1 last:border-b-0">
+                  <Link href={`/${s.slug}`} className="flex min-h-11 items-center justify-between gap-3 text-[0.9375rem] font-medium text-fg-0 no-underline hover:text-brand">
+                    {s.title}
+                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-fg-2" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+        </ul>
+      </Section>
+
+      {/* 5. Product security expertise */}
+      <Section id="product-security" tone="tint" labelledBy="surfaces-h">
+        <SectionHead
+          id="surfaces-h"
+          align="split"
+          label="Attack surfaces"
+          title="Independent security validation"
+          desc="Firmware, devices and cloud. One expert-driven team. Every finding manually reproduced and evidenced."
+        />
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+          <ol className="border-t-2 border-fg-0">
+            {ATTACK_SURFACES.map((card, i) => (
+              <li key={card.title} className="flex gap-6 border-b border-line-1 py-6">
+                <span className="font-mono text-sm text-brand">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="text-xl font-semibold text-fg-0">{card.title}</h3>
+                  <p className="mt-1 text-fg-1">{card.desc}</p>
+                </div>
+              </li>
             ))}
-          </Accordion>
+          </ol>
+          <div>
+            <h3 className={H3_CLASS}>Product Security and Compliance</h3>
+            <ul className="mt-5 grid gap-px border border-line-1 bg-line-1 sm:grid-cols-2">
+              {PRODUCT.map((s) => (
+                <li key={s.slug} className="bg-bg-0">
+                  <Link href={`/${s.slug}`} className="group flex h-full flex-col p-6 no-underline">
+                    <span className="font-semibold text-fg-0 group-hover:text-brand">{s.title}</span>
+                    <span className="mt-2 text-sm leading-relaxed text-fg-1">{s.shortDesc}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </section>
+      </Section>
 
-      {/* ===== Contact ===== */}
-      <section id="contact" className="relative scroll-mt-20 py-20">
-        <div className="pointer-events-none absolute inset-0 cyber-grid opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ContactForm />
+      {/* 6. Industries */}
+      <Section labelledBy="industries-h">
+        <SectionHead
+          id="industries-h"
+          align="split"
+          label="Industry expertise"
+          title="Built for regulated and safety-critical industries"
+          desc="We work where a security failure carries operational, contractual, and certification consequences - not just reputational ones."
+        />
+        <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+          {INDUSTRIES.map((ind) => (
+            <li key={ind.title} className="border-t border-line-1 py-6">
+              <h3 className="text-lg font-semibold text-fg-0">{ind.title}</h3>
+              <p className="mt-1 text-fg-1">{ind.desc}</p>
+            </li>
+          ))}
+        </ul>
+        <Link href="/industries" className="mt-8 inline-flex items-center gap-1.5 font-semibold no-underline">
+          Industries we support <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </Section>
+
+      {/* 7. Methodology */}
+      <Section tone="navy" labelledBy="pipeline-h">
+        <SectionHead
+          id="pipeline-h"
+          align="split"
+          label="Assessment pipeline"
+          title="From recon to executive report"
+          desc="A repeatable pipeline that combines manual expertise, AI-assisted discovery, and threat intelligence correlation - so every finding is reproducible and business-relevant."
+        />
+        <ol className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-5">
+          {PIPELINE_STEPS.map((step) => (
+            <li key={step.num} className="relative border-t border-line-1 pt-6">
+              <span aria-hidden="true" className="absolute -top-px left-0 h-0.5 w-10 bg-brand" />
+              <span className="font-mono text-sm text-brand-hi">{step.num}</span>
+              <h3 className="mt-3 text-lg font-semibold leading-snug text-fg-0">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-fg-1">{step.desc}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-20 border-t border-line-1 pt-14">
+          <SectionHead
+            label="How an attack actually unfolds"
+            title="We follow the same path an attacker would"
+            desc="Real intrusions are a chain, not a single flaw. We work the chain end to end and stop where the rules of engagement say to stop."
+          />
+          <KillChain />
         </div>
+        <ul className="mt-16 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+          {CAPABILITIES.map((cap) => (
+            <li key={cap.title} className="flex items-baseline justify-between gap-4 border-t border-line-1 py-4">
+              <span className="font-medium text-fg-0">{cap.title}</span>
+              <span className="text-right text-sm text-fg-2">{cap.desc}</span>
+            </li>
+          ))}
+        </ul>
+        <Link href="/methodology" className="mt-10 inline-flex items-center gap-1.5 font-semibold text-brand-hi no-underline">
+          Our assessment methodology <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </Section>
+
+      {/* 8. Differentiators */}
+      <Section id="validation" labelledBy="validation-h" className="!border-t-0">
+        <SectionHead
+          id="validation-h"
+          align="split"
+          label="Research and validation"
+          title="Pay only for verified vulnerabilities"
+          desc="BlockSecBrain focuses on validated security impact. Potential vulnerabilities are reviewed, reproduced and verified before they become accepted findings - so what you pay for is proven, not theoretical."
+        />
+        <ValidationFlow />
+      </Section>
+
+      {/* 9. Deliverables and engagement models */}
+      <Section id="pricing" tone="tint" labelledBy="pricing-h">
+        <SectionHead
+          id="pricing-h"
+          align="split"
+          label="Testing packages"
+          title="BlockSecBrain security testing models"
+          desc="Flexible engagement models for organisations that need focused testing, hybrid validation, or deeper adversarial assessment across complex environments."
+        />
+        <PricingTiers />
+        <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_2fr]">
+          <h3 className={H3_CLASS}>What you receive</h3>
+          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {DELIVERABLES.map((d) => (
+              <li key={d} className="flex items-center gap-3 border-b border-line-1 py-3.5 font-medium text-fg-0">
+                <Check aria-hidden="true" className="size-4 shrink-0 text-brand" />
+                {d}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      {/* FAQ */}
+      <Section labelledBy="faq-h">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHead id="faq-h" label="Questions" title="Frequently asked" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion type="single" collapsible className="border-t border-line-1">
+              {FAQ_ITEMS.map((item, i) => (
+                <AccordionItem key={item.q} value={`item-${i}`} className="border-b border-line-1">
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-fg-0">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-5 text-fg-1">{item.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </div>
+      </Section>
+
+      {/* 11. Enquiry */}
+      <section id="contact" className="theme-navy navy-vignette py-[clamp(64px,8vw,112px)]">
+        <Container>
+          <ContactForm />
+        </Container>
       </section>
     </>
   );
